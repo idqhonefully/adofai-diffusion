@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -310,7 +311,7 @@ public sealed class Gateway : IDisposable
         try
         {
             var target = Path.GetFullPath(abspath);
-            // 🔴 启动器 TrimEnd 会故意把尾反斜杠加回（StudioRoot = "<REPO>\"），
+            // 🔴 启动器 TrimEnd 会故意把尾反斜杠加回（StudioRoot = "D:\adofai-studio_C\"），
             // 此时 root + Path.DirectorySeparatorChar 会变成双反斜杠，StartsWith 永远 false ⇒ 全部 403。
             // 这里对 root 先做 TrimEnd 再拼，对任意启动来源都健壮（便携包 ≠ dev 树，铁律 13）。
             var root = Path.GetFullPath(Paths.StudioRoot)

@@ -18,7 +18,7 @@ import ctypes.wintypes as wt
 
 # ---------- 路径 ----------
 ROOT = os.path.dirname(os.path.abspath(__file__))          # .../gui
-# STUDIO = gui 的上级目录（<REPO>）
+# STUDIO = gui 的上级目录（D:\adofai-studio）
 STUDIO = os.environ.get("ADOFAI_STUDIO_ROOT") or os.path.dirname(ROOT)
 CHARTGEN = os.path.join(STUDIO, "chartgen")                # Adofai-Chart-Generator算法后端
 AUDIOSEP = os.path.join(STUDIO, "audio-sep")               # 分离前置

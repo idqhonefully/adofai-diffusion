@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 /**
  * 谱面路径（对等旧 `ui/path_view.py`）—— 主要用来「验打结」。
  *

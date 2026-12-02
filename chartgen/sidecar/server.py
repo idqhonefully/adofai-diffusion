@@ -15,6 +15,9 @@
    前端只负责画，保证与旧 UI 的口径一致。
 
     python -m sidecar.server --port 8765 [--root DIR] [--log FILE]
+
+ADOFAI Studio fork（iDQhonefully）定制：`GET /api/projects` 端点 + Gateway 反代适配；
+其余为上游 chartgen 代码（Apache-2.0，见 LICENSES/）。同步作者更新时勿覆盖本定制。
 """
 from __future__ import annotations
 

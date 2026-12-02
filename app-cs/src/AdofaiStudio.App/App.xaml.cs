@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.Reflection;
 using System.Threading;
 using System.Windows;
@@ -15,12 +16,22 @@ public partial class App : Application
     {
         // 单实例：对应 Electron 的 requestSingleInstanceLock()。
         // 已有实例时不弹第二个窗口，直接退出（避免两个壳同时抢 8766 端口）。
-        _instance = new Mutex(initiallyOwned: true, MutexName, out var isFirst);
-        if (!isFirst)
+        // ⚠ 2026-10-30：`ADOFAI_SHELL_MULTI=1` 时跳过这把锁 —— **只给开发自检用**
+        //   （要在一个实例正开着的情况下，用另一棵工程树 + 另一套端口起一个验证实例，
+        //   否则任何真机验证都只能请主人先关窗）。分发包里没人设这个变量，行为不变。
+        if (Environment.GetEnvironmentVariable("ADOFAI_SHELL_MULTI") == "1")
         {
-            Log.Write("检测到已有实例在运行，本次启动退出（单实例锁）");
-            Shutdown(0);
-            return;
+            Log.Write("ADOFAI_SHELL_MULTI=1：跳过单实例锁（开发自检）");
+        }
+        else
+        {
+            _instance = new Mutex(initiallyOwned: true, MutexName, out var isFirst);
+            if (!isFirst)
+            {
+                Log.Write("检测到已有实例在运行，本次启动退出（单实例锁）");
+                Shutdown(0);
+                return;
+            }
         }
 
         // 错误直显 —— 宁可弹框也不许静默闪退。

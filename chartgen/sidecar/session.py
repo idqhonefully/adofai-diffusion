@@ -721,6 +721,24 @@ class Session:
                 len(SC.STRAIGHT_VALUES) - 1)]
         ref_i = min(max(int(st.get("ref_index", 0)), 0), len(SC.BEAT_BEATS) - 1)
         tw_i = min(max(int(st.get("twirl_index", 0)), 0), len(SC.TWIRL_VALUES) - 1)
+        # ★★ 2026-10-25 「变速（SetSpeed）」下拉（见 `schema.SETSPEED_LABELS`）：
+        #   **禁用不能靠压 speed_tiers** —— 实测只留 (1,) 时三种节奏型反而是
+        #   59/30/0（长格拿不到需要的档 ⇒ 引擎 fallback 自己挑，bpm 照样变）；
+        #   唯一可靠的是抬「换档代价」（`speed_switch_penalty`）。
+        #   三档 = (3.0 / 12.0 / 30.0)，单调：真机同曲 72 / ≈45 / 30。
+        #   🔴 光在这里给到 30 **不够** —— 直拟合那条路（工作台默认走的）
+        #   以前把它写死传 `None`，等于白给。真正生效点在
+        #   `core/fitdirect.py::pick_tiers_dp` 的 `_SWITCH_PEN_EXPLICIT` 闸门。
+        #   ★ 2026-10-25：老复选框 `allow_set_speed` 已从界面删掉（它会偷偷覆盖下拉），
+        #   这里也不再读它 —— 一个开关一个含义。`SolveParams.allow_set_speed` 跟着下拉走。
+        #   ★★ 2026-10-29：第三档（禁用）现在是**真·全谱单档**，钉在
+        #   `core/fitdirect.py::_one_tier`（k=1.0）+ `_SETSPEED_OFF_PEN` 闸门里；
+        #   光把这个代价交给 DP 只能压到「块边界」，压不出 0（实测残留 18/45 处）。
+        #   两条路都走这一个值，所以这里仍是唯一入口。
+        _ss_i = min(max(int(st.get("setspeed_mode", 0) or 0), 0),
+                    len(SC.SETSPEED_PENALTIES) - 1)
+        ss_pen = SC.SETSPEED_PENALTIES[_ss_i]
+        ss_off = _ss_i > 0
         snow_i = min(max(int(st.get("snown_index", 0)), 0), 3)
 
         # ★★ 速度档代价的封顶（`docs/72` §6 的根因修复）。
@@ -752,8 +770,10 @@ class Session:
             twirl_mode=SC.TWIRL_VALUES[tw_i],
             twirl_limit_deg=float(st.get("twirl_limit_deg", 240)),
             bpm_max=float(st.get("bpm_max", 400)),
-            allow_set_speed=bool(st.get("allow_set_speed", True)),
-            speed_tiers=(SPEED_TIERS if st.get("allow_set_speed", True) else (1,)),
+            allow_set_speed=(not ss_off),
+            # ★ tiers 永远给**全档**：只留 (1,) 反而更多 SetSpeed（见上面注释）
+            speed_tiers=SPEED_TIERS,
+            speed_switch_penalty=ss_pen,
             quantize_rhythm=bool(st.get("quantize_rhythm", True)),
             use_templates=bool(st.get("use_templates", True)),
             template_only_nonstraight=bool(
@@ -1902,10 +1922,17 @@ class Session:
             try:
                 self.chart, frep = fitdirect_mod.build(
                     self.onsets, p_sv,
-                    # ★ 实际排 tile 的基准 BPM：优先吃用户填的 bpm_hint
-                    #   （<200 自动 x2，与「基准 BPM」框显示一致）；
-                    #   无 hint（MIDI/TS 工程）回落去噪估速（原行为，不回归）。
+                    # ★★ 2026-10-25 修主人报的「我输入的 220，他不按 220 吐」：
+                    #   原来这里**只看 JSON 的 `bpm_hint`**（<200 自动 x2），
+                    #   根本不读 `p_sv.base_bpm` ⇒ 工作台「基准 BPM」框在直拟合下是**死键**。
+                    #   实测（曲 `unchanged mind`，JSON bpm_hint=110）：
+                    #     框填 220 → 220 ✓ ／ 框填 110 → 仍 220 ✗（被 110×2 顶掉）
+                    #   修法：**先吃 `p_sv.base_bpm`** —— `params_solve` 已按 state 的
+                    #   `auto_bpm`/`base_bpm` 正确算好（自动档那里就把 bpm_hint×2 算进去了），
+                    #   所以默认档**逐位不变**（自动档 p_sv.base_bpm == bpm_hint×2）。
+                    #   顺序：精确 BPM > 用户框（p_sv） > JSON hint > 去噪估速。
                     base_bpm=(self.xk_cbpm
+                              or float(getattr(p_sv, "base_bpm", 0.0) or 0.0)
                               or ((h := float(self.bpm_hint or 0.0)) and (h * 2.0 if h < 200.0 else h))
                               or float(self.denoise_meta.get("bpm") or 0.0)),
                     tier_mode=str(st.get("tier_mode") or "dp"),

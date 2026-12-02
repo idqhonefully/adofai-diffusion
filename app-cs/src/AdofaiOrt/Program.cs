@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using AdofaiStudio.BsrInference;
 using System.Text;
 
@@ -23,7 +24,7 @@ Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine($"[AdofaiOrt] START args={args.Length}");
 if (args.Length < 1)
 {
-    Console.Error.WriteLine("usage: AdofaiOrt <onsetnet|bsr-separate> ...");
+    Console.Error.WriteLine("usage: AdofaiOrt <onsetnet|bsr-separate|bsr-stft|muscriptor-serve> ...");
     return 2;
 }
 bool useCuda = args.Contains("--cuda");
@@ -39,6 +40,8 @@ try
             return CmdBsrSeparate(rest, useCuda);
         case "bsr-stft":
             return CmdBsrStft(rest, useCuda);
+        case "muscriptor-serve":
+            return CmdMuscriptorServe(rest, useCuda);
         default:
             Console.Error.WriteLine($"unknown subcommand: {rest[0]}");
             return 2;
@@ -105,7 +108,109 @@ int CmdBsrStft(string[] a, bool useCuda)
     return 0;
 }
 
-// 默认 meta 路径：相对 bundle 根定位，彻底告别写死 <REPO>。
+// muscriptor-serve：MuScriptor 转谱的常驻推理服务。
+// 🔴 为什么必须常驻：KV cache 是 [2,L,1,2600,H,Dh] 的 f32（small 档 447MB / medium 511MB /
+//    large 1.53GB）。若每步 decode 都跨进程搬运，一首歌几千步 ⇒ 几百 GB IO，根本跑不动。
+//    故 cache 留在本进程，一个 5 秒 chunk 的自回归循环整块跑完，只把 token 序列交回 Python。
+//    语义逐行对齐 Python mus_onnx.transcribe._generate_chunk（含 prompt 回放与 eos 停止）。
+// 协议：stdin 每行一条命令（字段用 TAB 分隔——路径可能含空格，空格分隔会被拆错），
+//       stdout 回一行（READY / OK… / ERR…），诊断走 stderr。
+//   cond <mel.bin> <T> <inst> <ds> <out_proj> <out_inst> <out_ds>
+//   gen  <cond.bin> <prompt_csv|-> <start> <eos> <maxnew> <out_tokens.bin>
+//   ping / bye
+int CmdMuscriptorServe(string[] a, bool useCuda)
+{
+    if (a.Length < 3)
+    {
+        Console.Error.WriteLine("usage: AdofaiOrt muscriptor-serve <model_dir> <size> [--cuda]");
+        return 2;
+    }
+    // 🔴 stdin/stdout 必须显式钉 UTF-8 —— 这是本协议的致命坑（2026-11-27 群友实测全轨失败）：
+    //    `Console.OutputEncoding = Encoding.UTF8` 只钉了**输出**，`Console.In` 仍按控制台代码页
+    //    解码（中文 Windows = cp936/GBK）。Python 侧按 UTF-8 写进来，C# 按 GBK 解出来，
+    //    路径里的中文就变成"璋遍潰"这种乱码 ⇒ File.ReadAllBytes 抛
+    //    DirectoryNotFoundException: Could not find a part of the path ...\mel.bin。
+    //    纯 ASCII 路径（如 D:\beta12）照样能跑，所以这个雷只在包被放在中文目录时才炸。
+    //    底层流 + 显式编码，绕开 Console 的控制台代码页。
+    var utf8 = new UTF8Encoding(false);
+    using var sin = new StreamReader(
+        Console.OpenStandardInput(), utf8,
+        detectEncodingFromByteOrderMarks: false, bufferSize: 4096);
+    using var sout = new StreamWriter(
+        Console.OpenStandardOutput(), utf8, 4096) { AutoFlush = true };
+
+    using var sess = new MuscriptorSession(a[1], a[2], useCuda);
+    sout.WriteLine($"READY {sess.Describe()}");
+
+    string? line;
+    while ((line = sin.ReadLine()) != null)
+    {
+        var cmd = line.Trim();
+        if (cmd.Length == 0) continue;
+        try
+        {
+            var p = cmd.Split('\t');
+            switch (p[0])
+            {
+                case "ping":
+                    sout.WriteLine("PONG");
+                    break;
+
+                case "bye":
+                    sout.WriteLine("BYE");
+                    return 0;
+
+                case "cond":
+                {
+                    if (p.Length < 8)
+                    {
+                        sout.WriteLine("ERR usage: cond <mel.bin> <T> <inst> <ds> <out_proj> <out_inst> <out_ds>");
+                        break;
+                    }
+                    int t = int.Parse(p[2]);
+                    float[] proj = sess.RunConditioner(
+                        ReadFloats(p[1]), t, int.Parse(p[3]), int.Parse(p[4]),
+                        out float[] inst, out float[] ds);
+                    WriteFloats(p[5], proj);
+                    WriteFloats(p[6], inst);
+                    WriteFloats(p[7], ds);
+                    sout.WriteLine($"OK T={t} proj={proj.Length} inst={inst.Length}");
+                    break;
+                }
+
+                case "gen":
+                {
+                    if (p.Length < 7)
+                    {
+                        sout.WriteLine("ERR usage: gen <cond.bin> <prompt_csv|-> <start> <eos> <maxnew> <out_tokens.bin>");
+                        break;
+                    }
+                    int[] prompt = (p[2] == "-" || p[2].Length == 0)
+                        ? Array.Empty<int>()
+                        : p[2].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+                    var toks = sess.Generate(ReadFloats(p[1]), prompt,
+                                             int.Parse(p[3]), int.Parse(p[4]), int.Parse(p[5]));
+                    var bytes = new byte[toks.Count * 4];
+                    Buffer.BlockCopy(toks.ToArray(), 0, bytes, 0, bytes.Length);
+                    File.WriteAllBytes(p[6], bytes);
+                    sout.WriteLine($"OK n={toks.Count}");
+                    break;
+                }
+
+                default:
+                    sout.WriteLine($"ERR unknown-cmd {p[0]}");
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            sout.WriteLine($"ERR {e.GetType().Name}: {e.Message.Replace('\n', ' ').Replace('\r', ' ')}");
+        }
+    }
+    return 0;
+}
+
+// 默认 meta 路径：相对 bundle 根定位，彻底告别写死 D:\adofai-studio。
 // AdofaiOrt.exe 位于 <bundle>/app-cs/out/Release/net10.0/，向上 4 层到 bundle 根，
 // 再进 audio-sep/onnx_poc/_split_meta_g2.json。正常流程下 Python 会传绝对 meta，此值仅兜底。
 static string MetaPathDefault()

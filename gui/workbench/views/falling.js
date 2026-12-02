@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 /**
  * 4K/8K 下落式（对等旧 `ui/falling_view.py`）—— 主要用来「验采音」。
  *

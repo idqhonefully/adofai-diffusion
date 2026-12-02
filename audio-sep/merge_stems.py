@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Merge several per-stem MIDI files into one multi-track Format-1 MIDI.

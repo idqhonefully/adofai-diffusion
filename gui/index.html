@@ -1,3 +1,4 @@
+<!-- ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -422,6 +423,8 @@
   .nav[data-page="settings"]{--nav-accent:#FBBF24;} .nav[data-page="settings"].active{background:rgba(251,191,36,0.16);}
   .nav[data-page="about"]{--nav-accent:#A78BFA;} .nav[data-page="about"].active{background:rgba(167,139,250,0.16);}
   .nav[data-page="train"]{--nav-accent:#F87171;} .nav[data-page="train"].active{background:rgba(248,113,113,0.16);}
+  .nav[data-page="envcheck"]{--nav-accent:#38BDF8;} .nav[data-page="envcheck"].active{background:rgba(56,189,248,0.16);}
+  .nav[data-page="modelshop"]{--nav-accent:#FB923C;} .nav[data-page="modelshop"].active{background:rgba(251,146,60,0.16);}
   /* ★ 2026-09-22 删除 `#sidebar .foot{...}`（侧栏底部那行"就绪"）。
      两个理由：① 它带着 margin-top:auto，和 .nav-group.bottom 抢底部（见上方注释）；
      ② "就绪"是写死的死文案 —— 全项目搜 sideFoot 只有"读"没有"写"，永远停在"就绪"，
@@ -694,6 +697,11 @@
   .kv{display:flex;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border);}
   .kv .k{color:var(--text-dim);flex:0 0 110px;}
   .kv .v{color:var(--text);word-break:break-all;}
+  /* 训练页：参数行的小灰字说明 + 训练日志面板 */
+  .hintline{color:var(--text-dim);font-size:12.5px;}
+  .train-log{margin:10px 0 0;max-height:216px;overflow:auto;border:1px solid var(--border);
+    border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:var(--text-dim);
+    white-space:pre-wrap;word-break:break-all;font-family:var(--mono,Consolas,monospace);}
 
   /* ===== ① 历史 MIDI 选择列表（工作台入口）===== */
   .item.pick{cursor:pointer;user-select:none;}
@@ -1200,6 +1208,8 @@
         <div class="nav shell-reveal" data-page="separate" data-ico="layers"><span class="lbl">分离</span></div>
         <div class="nav shell-reveal" data-page="history" data-ico="clock"><span class="lbl">历史</span></div>
         <div class="nav shell-reveal" data-page="train" data-ico="flash"><span class="lbl">训练</span></div>
+        <div class="nav shell-reveal" data-page="envcheck" data-ico="cpu"><span class="lbl">环境检测</span></div>
+        <div class="nav shell-reveal" data-page="modelshop" data-ico="box"><span class="lbl">模型广场</span></div>
       </div>
       <!-- ★ 2026-09-22：删掉了这里原来的 <div class="nav-sep"> 横线和 <div class="foot" id="sideFoot">就绪</div>。
            前者主人问"为什么要画一条横线"，后者是死文案且和底组抢 margin-top:auto。
@@ -1256,18 +1266,18 @@
               <div class="prec-inner">
                 <div class="pcard" data-size="small">
                   <div class="name">Small</div>
-                  <div class="vram">≈ 2 GB 显存</div>
+                  <div class="vram">≈ 2 GB 显存 · 走显卡</div>
                   <div class="desc">最轻量，转谱最快。配置较低的显卡（如入门独显 / 老卡）选它。</div>
                 </div>
                 <div class="pcard" data-size="medium">
                   <div class="name">Medium</div>
-                  <div class="vram">≈ 4 GB 显存</div>
+                  <div class="vram">≈ 4 GB 显存 · 走显卡</div>
                   <div class="desc">均衡档，质量与速度兼顾。大多数独显都能跑。</div>
                 </div>
                 <div class="pcard" data-size="large">
                   <div class="name">Large</div>
-                  <div class="vram">≈ 12 GB 显存（8 GB 卡走 CPU+GPU 混合）</div>
-                  <div class="desc">最高质量，转谱最慢、最吃显存。12 GB 以上显卡最合适；8 GB 卡会自动启用 CPU+GPU 混合推理（部分层留在 CPU），能跑，但比 Medium 慢。</div>
+                  <div class="vram">用处理器（装不进常见显卡）</div>
+                  <div class="desc">最高质量，转谱最慢。这档的模型和缓存加起来要 8 GB 显存，常见显卡装不下，所以固定用处理器跑——一首歌按小时算。日常请用 Medium。</div>
                 </div>
               </div>
             </div>
@@ -1358,9 +1368,9 @@
                   </div>
                   <div class="note" style="margin-top:12px">
                     <b>精度档门槛（只影响采音准确度，不影响玩法与特效）</b><br>
-                    small —— 有核显或 2 GB 以上显存就能跑<br>
-                    medium —— 需要 4 GB 及以上显存的显卡<br>
-                    large —— 8 GB 显存，且已做 CPU 与 GPU 交火优化
+                    small —— 有核显或 2 GB 以上显存就能跑（用显卡，很快）<br>
+                    medium —— 需要 4 GB 及以上显存的显卡（用显卡，推荐）<br>
+                    large —— 走处理器：模型加缓存要 8 GB 显存，常见显卡装不下，一首歌按小时算
                   </div>
                 </div>
               </div>
@@ -1461,15 +1471,87 @@
       <!-- ⑥ 训练采点模型（schedule 第 9 条） -->
       <section class="page" id="page-train">
         <div class="page-head">训练采点模型</div>
-        <div class="page-sub">用你自己的歌曲继续训练采点模型（osn1），训练出更好的谱面。本页只做环境体检与入口 —— 训练进程必须在你在场时手动开始。</div>
+        <div class="page-sub">用你自己的歌曲继续调教采点模型 —— 它见得越像你喜欢的谱，生成的谱面踩点越贴。训练要在你在场时手动开始，跑起来会长时间占满显卡。</div>
         <div class="card" id="trainCard"><div class="empty">体检中…</div></div>
         <div class="status" id="trainRefreshHint" style="margin-top:10px"></div>
+
+        <div class="card" id="trainRunCard">
+          <!-- ★ 2026-10-31：训练方式先摆出来，默认「接着我的模型练」。
+               默认值就是承诺：不选从头，就绝不会把你的模型冲掉。 -->
+          <div class="row" style="margin-top:0">
+            <label>训练方式</label>
+            <div class="ctl" style="flex-direction:column;align-items:flex-start;gap:6px">
+              <div class="selbar" id="trainModeBar" role="tablist" aria-label="训练方式">
+                <span class="ind" id="trainModeInd" aria-hidden="true" style="opacity:0"></span>
+                <button class="it" role="tab" data-tmode="finetune" aria-selected="true" data-ico="sparkle">模型微调</button>
+                <button class="it" role="tab" data-tmode="scratch" aria-selected="false" data-ico="path">模型重训</button>
+              </div>
+              <span class="hintline" id="trainModeHint">在你的模型基础上继续练，练出来的先另存一份，你的模型不动</span>
+            </div>
+          </div>
+          <div class="row">
+            <label>练完怎么办</label>
+            <div class="ctl">
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+                <input id="trainPromote" type="checkbox">
+                <span class="hintline">用练出来的替换我的模型（默认不换；勾了也会先把旧的备份一份）</span>
+              </label>
+            </div>
+          </div>
+          <div class="row">
+            <label>训练轮数</label>
+            <div class="ctl">
+              <input id="trainEpochs" type="number" min="1" max="200" step="1" value="60" style="width:110px">
+              <span class="hintline">把全部歌曲看几遍；十几轮就能看出变化</span>
+            </div>
+          </div>
+          <div class="row">
+            <label>一次看几首</label>
+            <div class="ctl">
+              <input id="trainBatch" type="number" min="1" max="32" step="1" value="8" style="width:110px">
+              <span class="hintline">显卡吃力就调小</span>
+            </div>
+          </div>
+          <div class="row">
+            <label>先试几首</label>
+            <div class="ctl">
+              <input id="trainLimit" type="number" min="0" max="999" step="1" value="0" style="width:110px">
+              <span class="hintline">0 = 全部歌曲；想先看看跑不跑得动就填 8</span>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <label></label>
+            <div class="ctl">
+              <button class="btn" id="trainStart" disabled>开始训练</button>
+              <button class="btn" id="trainStop" disabled>停止</button>
+            </div>
+          </div>
+          <div id="trainProg"></div>
+          <pre id="trainLog" class="train-log" style="display:none"></pre>
+        </div>
+
         <div class="card">
           <div class="note">
             训练会长时间把显卡占满，中途别让电脑休眠。<br>
-            数据集要求：成对的<b>音频</b>（wav / mp3 / ogg / flac）与<b>谱面或踩点文件</b>，放在同一个目录里。
+            数据集要求：成对的<b>音频</b>（wav / mp3 / ogg / flac）与<b>谱面</b>（.adofai），放在同一个文件夹里。
           </div>
         </div>
+      </section>
+
+      <!-- ⑧ 环境检测 -->
+      <section class="page" id="page-envcheck">
+        <div class="page-head">环境检测</div>
+        <div class="page-sub">全面体检：显卡 / CUDA / ONNX Runtime / Python / ffmpeg / 磁盘 / 已装模型。只读，不写任何文件。</div>
+        <div class="card" id="envCard"><div class="empty">检测中…</div></div>
+        <div class="status" id="envStatus" style="margin-top:10px"></div>
+      </section>
+
+      <!-- ⑨ 模型广场 -->
+      <section class="page" id="page-modelshop">
+        <div class="page-head">模型广场</div>
+        <div class="page-sub">从 ModelScope 拉取官方模型（OSN1 采点 / BS-RoFormer 分离 / MuScriptor 转谱）。只放模型，不含 CUDA 运行时包。</div>
+        <div class="card" id="modelCard"><div class="empty">加载中…</div></div>
+        <div class="status" id="modelStatus" style="margin-top:10px"></div>
       </section>
 
       <!-- ⑦ 关于 -->
@@ -1512,13 +1594,13 @@
         <div class="card" id="contribCard">
           <div class="contrib-head">贡献者<span class="contrib-n">2</span></div>
           <div class="contrib">
+            <a href="https://github.com/iDQhonefully" target="_blank" rel="noopener noreferrer">
+              <img src="avatar-idq.png" alt="iDQhonefully" draggable="false">
+              <span class="who">iDQhonefully</span>
+            </a>
             <a href="https://github.com/LINIX099" target="_blank" rel="noopener noreferrer">
               <img src="avatar-linix.png" alt="LINIX099" draggable="false">
               <span class="who">LINIX099</span>
-            </a>
-            <a href="https://github.com/idqhonefully" target="_blank" rel="noopener noreferrer">
-              <img src="avatar-idq.png" alt="idqhonefully" draggable="false">
-              <span class="who">idqhonefully</span>
             </a>
           </div>
         </div>
@@ -1647,7 +1729,7 @@
     "    ④ 合并为单文件多轨 MIDI\n" +
     "    ⑤ Adofai-Chart-Generator算法生成谱面（.adofai）\n\n" +
     "精度档（仅 MuScriptor 用；只影响采音准确度，不影响玩法 / 特效）：\n" +
-    "  small ≈ 2GB 显存 · medium ≈ 4GB · large ≈ 12GB";
+    "  small ≈ 2GB 显存（走显卡） · medium ≈ 4GB（走显卡） · large 走处理器";
   function showIbAbout(){ $("ibAboutBody").textContent = IB_ABOUT; $("ibModal").style.display = "flex"; }
   function hideIbAbout(){ $("ibModal").style.display = "none"; }
   $("ibAbout").addEventListener("click", showIbAbout);
@@ -1710,7 +1792,17 @@
     else if(page === "history") loadProjects();
     if(page === "settings") post({type:"appinfo"});
     if(page === "about"){ post({type:"appinfo"}); askHost("getexplain", null, restartTip("explainStatus")); }
-    if(page === "train") askHost("traininfo", null, restartTip("trainRefreshHint"));
+    // 训练体检要真去跑一次"import 模型框架"（CPU 版要 3 秒以上），所以给的等时比别的页面长得多；
+    // 超了也不能说"程序是旧的" —— 那是误判，只说明它还在查。
+    if(page === "train"){
+      askHost("traininfo", null, function(){
+        var e = $("trainRefreshHint");
+        if(e){ e.textContent = "还在检查环境：第一次要加载模型框架，慢一些。稍等，或点「重新体检」。"; e.className = "status"; }
+      }, 20000);
+      syncTrainModeInd();
+    }
+    if(page === "envcheck") askHost("envinfo", null, restartTip("envStatus"));
+    if(page === "modelshop") askHost("modellist", null, restartTip("modelStatus"));
     if(page === "workbench") loadProjects();
     /* ★ 2026-09-28：回到生成页时重摆一次 SelectorBar 的高亮块。
        理由：页面 display:none 那段时间条目量不到宽度（offsetWidth=0），syncModeInd 会跳过；
@@ -2387,6 +2479,7 @@
   }
 
   // ---- 训练采点模型页（第 9 条）----
+  // 体检卡：只讲"能不能练"（脚本/数据/缓存/显卡/权重），不讲实现细节。
   function renderTrain(d){
     hostReplied("traininfo");
     var _hint = $("trainRefreshHint"); if(_hint){ _hint.textContent = ""; _hint.className = "status"; }
@@ -2398,37 +2491,685 @@
     }
     var html = "";
     html += row("训练脚本", d.script_ok
-      ? esc(d.script)
-      : '<span style="color:var(--warn)">未找到</span> —— 这个版本的仓库里还没有训练代码',
-      d.script_ok ? "" : "");
+      ? '<span style="color:var(--ok)">已就位</span>'
+      : '<span style="color:var(--warn)">缺失</span> —— 这份包里没带训练脚本');
     html += row("显卡", g.ok
       ? esc(g.name) + "（" + esc(g.vram) + "）"
       : '<span style="color:var(--warn)">没有检测到 NVIDIA 显卡</span>');
-    html += row("已有权重", (d.weights && d.weights.length)
-      ? d.weights.length + " 个（内置默认模型）" : "0 个");
-    html += row("数据集目录", d.data_dir ? esc(d.data_dir) : '<span style="color:var(--warn)">未找到</span>');
-    html += row("音频样本", (d.audio_count || 0) + " 个");
-    html += row("Python", esc(d.py || ""));
+    html += row("训练集", (d.pairs || 0)
+      ? (d.pairs + " 首可用（音频与谱面配成对）")
+      : '<span style="color:var(--warn)">没有找到配好对的歌曲</span>');
+    html += row("特征缓存", (d.cache_count || 0)
+      ? (d.cache_count + " 首已备好（" + (d.cache_gb || 0) + " GB，不用再分离一遍）")
+      : '还没有 —— 第一次训练会先逐首分离一遍（慢一些），之后就快了');
+    html += row("你的模型", d.warm
+      ? '已就位 —— 微调就从它出发，练出来的另存一份'
+      : '<span style="color:var(--warn)">没找到</span> —— 想微调就先到「模型广场」把它下载下来；现在只能做模型重训');
+    if(!d.musenv)
+      html += row("训练运行时",
+        '<span style="color:var(--warn)">缺失（训练跑不起来）</span>');
+    else if(d.runtime_source !== "mus_env")
+      // 用户自己装的补充包：说清装的是哪一版（显卡版/CPU 版），别让人以为装的显卡版却在用 CPU
+      html += row("训练运行时", d.torch_backend === "gpu"
+        ? '已就位（显卡加速版）'
+        : '已就位（CPU 版：能练，但比显卡慢几倍）');
+
+    // 能不能点「开始训练」：脚本、训练运行时、配对数据三者齐了才算就绪。
+    // 不带训练运行时的精简包就只能看体检，按钮常灰 —— 免得点了像坏了。
+    trainReady = !!(d.script_ok && d.musenv && (d.pairs || 0) > 0);
+    var sb = $("trainStart");
+    if(sb && !trainReady) sb.disabled = true;   // 训练中的 start 本来就被 trainBusy 锁着，这里不动它
     box.innerHTML = html;
+    trainBusy(false);          // 结论一出来就定好按钮状态，别留一个"能点但其实不能练"的窗口
+    /* 「模型微调」必须有起点模型才成立。起点不在的时候，别把默认档位摆成一个点了必失败的选项：
+       自动切到「模型重训」，并把「模型微调」置灰。等它下载好了再体检一次就会恢复。 */
+    var ft = document.querySelector('#trainModeBar .it[data-tmode="finetune"]');
+    if(ft){
+      ft.disabled = !d.warm;
+      ft.setAttribute("aria-disabled", d.warm ? "false" : "true");
+      ft.style.opacity = d.warm ? "" : ".45";
+      ft.style.cursor  = d.warm ? "" : "not-allowed";
+    }
+    if(!d.warm && trainMode() === "finetune") setTrainMode("scratch");
     var extra = document.createElement("div");
-    extra.className = "note" + (d.script_ok ? "" : " blue");
+    extra.className = "note" + (d.script_ok && d.musenv ? "" : " blue");
     extra.style.marginTop = "12px";
-    extra.innerHTML = d.script_ok
-      ? '训练脚本已就位。<b>启动由你亲自拍板</b> —— 训练一旦跑起来会长时间占满显卡，请留在电脑前盯着。'
-      : '本页的入口已经留好，但<b>当前仓库里没有训练代码</b>（采点模型 osn1 的训练脚本不在 <code>gui/</code> / <code>audio-sep/</code> 下）。'
-        + '把训练脚本放到：<br><span style="color:var(--text)">' + esc((d.script_candidates||[])[0] || "") + '</span><br>'
-        + '放进来之后本页会自动点亮，不需要再改代码。';
+    extra.innerHTML = (d.script_ok && d.musenv)
+      ? '一切就绪。<b>什么时候开始由你决定</b> —— 训练跑起来会长时间占满显卡，请留在电脑前盯着。'
+      : '这台机器现在还不能训练：'
+        + (d.script_ok ? '' : '<br>· 缺训练脚本（这份包不完整）')
+        + (d.musenv ? '' : '<br>· 缺训练运行时（点下面的「下载训练运行时」装上就行）')
+        + '<br>补齐之后本页会自动点亮。';
     box.appendChild(extra);
     var btnRow = document.createElement("div");
     btnRow.className = "row";
     btnRow.style.margin = "14px 0 0";
-    btnRow.innerHTML = '<div class="ctl"><button class="btn" id="trainRefresh">重新体检</button></div>';
+    btnRow.innerHTML = '<div class="ctl"><button class="btn" id="trainRefresh">重新体检</button></div>'
+      + (d.musenv ? ""
+        : '<div class="ctl"><button class="btn" id="trainDl">下载训练运行时</button></div>');
     box.appendChild(btnRow);
     $("trainRefresh").addEventListener("click", function(){ post({type:"traininfo"}); });
-    // ⚠ 这里**故意不放**「开始训练」按钮：本项目当前没有训练脚本，放个按不动的假按钮
-    //   只会误导；等脚本真就位、启动参数定下来再一起做。训练也绝不由界面自动拉起。
+    var dl = $("trainDl");
+    if(dl) dl.addEventListener("click", function(){
+      // 交给系统浏览器打开：页面在 WebView 里，直接跳会把整个界面顶掉
+      post({ type:"open_url", url:"https://modelscope.cn/models/iDQhonefully/adofai-train-runtime/files" });
+    });
   }
 
+  // 这台机器能不能训练（由体检结论决定）。「开始训练」可点 = 环境齐 && 没在跑。
+  var trainReady = false;
+
+  // 训练进行中：按钮/输入框的开关只有这一处判定（别在别处写死 disabled）
+  function trainBusy(on){
+    var st = $("trainStart"), sp = $("trainStop");
+    if(st) st.disabled = !!on || !trainReady;
+    if(sp) sp.disabled = !on;
+    ["trainEpochs","trainBatch","trainLimit"].forEach(function(id){
+      var el = $(id); if(el) el.disabled = !!on;
+    });
+  }
+
+  function fmtMin(m){
+    m = Number(m) || 0;
+    if(m < 1) return Math.round(m*60) + " 秒";
+    if(m < 60) return m.toFixed(1) + " 分钟";
+    var h = Math.floor(m/60); return h + " 小时 " + Math.round(m - h*60) + " 分";
+  }
+
+  // 进度区：一条进度条 + 一句状态 + 最近几行日志。
+  function renderTrainProgress(d){
+    if(!d) return;
+    var run = !!d.running;
+    trainBusy(run);
+    var box = $("trainProg"); if(!box) return;
+    var ep = d.epoch || 0, eps = d.epochs || 0, bi = d.batch || 0, nb = d.batches || 0;
+    var frac = 0;
+    if(eps > 0 && ep > 0){
+      var inner = nb > 0 ? Math.min(1, bi / nb) : 0;
+      frac = Math.min(1, (ep - 1 + inner) / eps);
+    }
+    var pct = Math.round(frac * 100);
+    var parts = [];
+    if(run) parts.push("第 " + Math.max(ep,1) + " / " + eps + " 轮");
+    if(ep && d.avg) parts.push("平均 " + Number(d.avg).toFixed(4));
+    if(ep && d.loss) parts.push("当前 " + Number(d.loss).toFixed(4));
+    if(d.elapsed_min) parts.push("已用 " + fmtMin(d.elapsed_min));
+    var color = d.state === "error" ? "var(--warn)" : (d.state === "done" ? "var(--ok)" : "var(--accent)");
+    var stateText = d.state === "running" ? (d.note || "训练中…")
+                  : d.state === "preparing" ? "正在准备数据…"
+                  : d.state === "done" ? (d.note || "训练完成")
+                  : d.state === "stopped" ? "已停止"
+                  : d.state === "error" ? (d.note || "出错了")
+                  : "还没开始";
+    box.innerHTML = '<div style="height:6px;background:var(--fill-strong);border-radius:3px;overflow:hidden;margin:6px 0">'
+      + '<div style="height:100%;width:'+pct+'%;background:'+color+';transition:width .25s"></div></div>'
+      + '<div style="font-size:12.5px;display:flex;gap:12px;flex-wrap:wrap">'
+      + '<span style="color:'+color+'">'+esc(stateText)+'</span>'
+      + '<span style="color:var(--text-dim)">'+(parts.length ? esc(parts.join("　")) : "")+'</span>'
+      + '<span style="color:var(--text-dim)">'+pct+'%</span></div>'
+      + (d.state === "done" && d.out_path
+          ? '<div class="hintline" style="margin-top:6px">权重已保存。要让它生效，还需要把它转成推理用的模型文件（下一步的事）。</div>'
+          : "");
+    var log = $("trainLog");
+    if(log && d.tail && d.tail.length){
+      log.style.display = "";
+      log.textContent = d.tail.slice(-40).join("\n");
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  function trainStarted(d){
+    var h = $("trainRefreshHint");
+    if(h){
+      h.textContent = d.ok ? (d.msg || "已开始训练") : (d.msg || "启动失败");
+      h.className = "status " + (d.ok ? "ok" : "err");
+    }
+    if(d.ok) trainBusy(true);
+  }
+
+  function trainDone(d){
+    var h = $("trainRefreshHint");
+    if(h && d){
+      h.textContent = d.state === "done" ? "训练完成"
+                    : d.state === "stopped" ? (d.msg || "已停止")
+                    : d.state === "error" ? (d.note || "训练异常结束")
+                    : (d.msg || "");
+      h.className = "status " + (d.state === "done" ? "ok" : (d.state === "error" ? "err" : ""));
+    }
+    trainBusy(false);
+  }
+
+  // ---- 训练方式（接着我的模型练 / 从头训练）----
+  /* 这条选择器决定「起点」和「安全感」两件事：
+       finetune = 从主人现有的 models/osn1/onset_net_bsr.pt 出发，产物另存 .run.pt；
+       scratch  = 从零开始练一个全新模型。
+     默认 finetune —— 不主动选从头，就不会把主人的模型当草稿纸。 */
+  function trainMode(){
+    var sel = document.querySelector('#trainModeBar .it[aria-selected="true"]');
+    return (sel && sel.getAttribute("data-tmode")) === "scratch" ? "scratch" : "finetune";
+  }
+  function syncTrainModeInd(){
+    var bar = document.querySelector("#trainModeBar");
+    var ind = document.querySelector("#trainModeInd");
+    var sel = document.querySelector('#trainModeBar .it[aria-selected="true"]');
+    if(!bar || !ind || !sel || !ind.style) return;
+    var w = sel.offsetWidth || 0;
+    if(!w) return;                       // 页面还不可见 ⇒ 量不到宽度，等下次
+    ind.style.width = w + "px";
+    ind.style.transform = "translateX(" + (sel.offsetLeft || 0) + "px)";
+    ind.style.opacity = "1";
+  }
+  function setTrainMode(m){
+    m = m === "scratch" ? "scratch" : "finetune";
+    document.querySelectorAll("#trainModeBar .it").forEach(function(b){
+      b.setAttribute("aria-selected", b.getAttribute("data-tmode") === m ? "true" : "false");
+    });
+    var h = $("trainModeHint");
+    if(h){
+      h.textContent = m === "scratch"
+        ? "从零重训一个全新模型，不碰你现有的模型；通常要几十轮才追得上"
+        : "在你的模型基础上继续练，练出来的先另存一份，你的模型不动";
+    }
+    syncTrainModeInd();
+  }
+  document.querySelectorAll("#trainModeBar .it").forEach(function(b){
+    b.addEventListener("click", function(){ setTrainMode(b.getAttribute("data-tmode")); });
+  });
+  syncTrainModeInd();
+
+  // 按钮只在页面 load 时绑一次（模板是静态的，不受体检卡重绘影响）
+  (function bindTrain(){
+    function hook(){
+      setTrainMode(trainMode());        // 进页面先对齐一次高亮块
+      var st = $("trainStart"), sp = $("trainStop");
+      if(st) st.onclick = function(){
+        var ep = parseInt(($("trainEpochs")||{}).value, 10);
+        var bs = parseInt(($("trainBatch")||{}).value, 10);
+        var lm = parseInt(($("trainLimit")||{}).value, 10);
+        var pr = !!($("trainPromote") && $("trainPromote").checked);
+        trainBusy(true);
+        post({ type:"train_start",
+               mode:  trainMode(),
+               promote: pr,
+               epochs: isNaN(ep) ? 60 : ep,
+               batch:  isNaN(bs) ? 8 : bs,
+               limit:  isNaN(lm) ? 0 : lm });
+      };
+      if(sp) sp.onclick = function(){ post({type:"train_stop"}); };
+    }
+    if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook);
+    else hook();
+    window.addEventListener("load", function(){ setTimeout(syncTrainModeInd, 60); });
+  })();
+
+  // ---- 环境检测 / 模型广场（第 8 / 9 条）----
+  function qsel(s){ return String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"'); }
+  function tag(ok, txt){
+    return ok
+      ? '<span style="color:var(--ok)">✓ ' + (txt||"就绪") + '</span>'
+      : '<span style="color:var(--warn)">✗ ' + (txt||"缺失") + '</span>';
+  }
+  function fileList(files){
+    if(!files || !files.length) return "";
+    return files.map(function(f){
+      return '<div class="kv" style="padding-left:16px;opacity:.85">'
+        + '<div class="k">'+esc(f.name)+'</div><div class="v">'
+        + (f.ok ? '<span style="color:var(--ok)">✓ '+esc(f.size||"")+'</span>'
+                : '<span style="color:var(--warn)">✗ 缺失</span>')
+        + '</div></div>';
+    }).join("");
+  }
+  function renderEnv(d){
+    hostReplied("envinfo");
+    var _s = $("envStatus"); if(_s){ _s.textContent=""; _s.className="status"; }
+    var box = $("envCard"); if(!box) return;
+    if(!d){ box.innerHTML='<div class="empty">没有收到检测数据</div>'; return; }
+    function row(k, v, cls){
+      return '<div class="kv"><div class="k">'+k+'</div><div class="v"'
+        + (cls ? ' style="color:'+cls+'"' : '') + '>'+v+'</div></div>';
+    }
+    var g = d.gpu || {};
+    var html = "";
+    html += row("显卡", g.ok
+      ? esc(g.name) + "（" + esc(g.vram) + (g.free ? "，现在空闲 " + esc(g.free) : "") + "）　驱动 " + esc(g.driver)
+        + (g.cuda ? "　CUDA " + esc(g.cuda) : "")
+        // 🔴 算力不够（GT 730 这类）排在显存之前：关浏览器、换运行时、重装驱动都没用，
+        //    只能走处理器。放后面会被「显存不够」的错误建议盖掉（2026-11-01 群友）。
+        + (g.cc_ok === false
+            ? '　<span style="color:var(--warn)">这张显卡太老，用不了显卡加速，会自动改用处理器（能出谱，慢一些）</span>'
+            // 只在「此刻空闲显存不够」时提示：关掉占显存的程序就能走显卡，不是驱动/运行时的问题。
+            : (g.sep_ok === false
+                ? '　<span style="color:var(--warn)">现在空闲显存不够跑显卡分离，关掉浏览器/视频再开始就能用显卡</span>'
+                : ""))
+      : '<span style="color:var(--warn)">没有检测到 NVIDIA 显卡</span>');
+    // arch 由后端按显卡型号/驱动算（HostApi.PickCudaArch）：10 系与老驱动给 cuda118，
+    // 其余给 cuda13。🔴 这里绝不能只写死 cuda13 —— CUDA 13 已不支持 Pascal(sm_61)，
+    // 10 系硬装上去必然 `CUDA failure 801 / GPU=-1`（2026-10-31 群友实测）。
+    var arch = d.cuda_arch || "cuda13";
+    var gpuNoAccel = (g.cc_ok === false);   // 算力跨不过硬件门槛（GT 730 这类）
+    var c = (arch === "cuda118" ? (d.cuda118 || {}) : (d.cuda13 || {}));
+    html += row(arch === "cuda118" ? "CUDA 11.8 栈（你的显卡要用这档）" : "CUDA 13 栈（默认）",
+      gpuNoAccel ? tag(false, "用不上")
+        : (c.ok ? tag(true,"就绪") : tag(false,"缺失"))
+      + ' <span style="opacity:.7">'+esc(c.label||"")+'</span>');
+    html += fileList(c.files);
+    var ort = d.onnxruntime || {};
+    // 运行时就绪 = 托管 dll + 原生 CUDA provider + 本机 CUDA 栈 三件齐全。
+    // ★ 原来只看托管 dll 在不在 ⇒「托管在、CUDA 全缺」时下载按钮根本不出现，没法一键补。
+    var ortReady = !!ort.ok && !!ort.cuda_provider && !!c.ok;
+    var over = (ort.version && ort.version !== "0.0.0.0") ? esc(ort.version) : "";
+    html += row("ONNX Runtime", ortReady
+      ? tag(true, over || "已就绪") + ' <span style="opacity:.7">CUDA provider 已带</span>'
+      : (ort.ok ? tag(false,"缺 CUDA 运行时") : tag(false,"缺失")));
+    if(!ortReady){
+      // 🔴 显卡太老时不能再显示下载按钮：那 900MB 下下来一样跑不起来（2026-11-01 群友
+      // GT 730 就是这么白下一遍，然后还是 CUDNN_STATUS_ARCH_MISMATCH）。
+      if(gpuNoAccel){
+        html += '<div style="margin:4px 0 0;opacity:.75">这张显卡跨不过显卡加速的硬件门槛，'
+              + '不用下载运行时 —— 分离会自动改用处理器完成，出谱结果一样，只是慢一些。</div>';
+      } else {
+        html += '<div style="margin:4px 0 0"><button class="btn" id="ortDlBtn" data-arch="'+esc(arch)+'">下载适配运行时（'+esc(arch==="cuda118"?"CUDA 11.8":"CUDA 13")+'）</button>';
+        html += '<button class="btn" id="ortPauseBtn" style="display:none;margin-left:8px">暂停</button>';
+        html += '<div class="mi-progress" id="ortProg" style="margin:6px 0 0"></div></div>';
+      }
+    }
+    var py = d.python || {};
+    html += row("Python", py.ok
+      ? tag(true, esc(py.version||"")) + ' <span style="opacity:.7">'+esc(py.path||"")+'</span>'
+      : tag(false,"缺失"));
+    var ff = d.ffmpeg || {};
+    html += row("ffmpeg", ff.ok
+      ? tag(true,"就绪") + ' <span style="opacity:.7">'+esc(ff.path||"")+'</span>'
+      : tag(false,"缺失"));
+    var disk = d.disk || {};
+    html += row("磁盘", disk.ok
+      ? tag(true, esc(disk.free||"") + " / " + esc(disk.total||"")) + ' <span style="opacity:.7">'+esc(disk.root||"")+'</span>'
+      : tag(false, esc(disk.free||"") + " / " + esc(disk.total||"")));
+    box.innerHTML = html;
+    var ortBtn = document.getElementById("ortDlBtn");
+    if(ortBtn){ ortBtn.addEventListener("click", function(){ var a = this.getAttribute("data-arch"); post({type:"ortdownload", arch:a}); this.disabled = true; this.textContent = "下载中…"; }); }
+    var ortPause = document.getElementById("ortPauseBtn");
+    if(ortPause){
+      ortPause.addEventListener("click", function(){
+        var paused = this.getAttribute("data-paused") === "1";
+        if(paused){ this.setAttribute("data-paused","0"); this.textContent = "暂停"; post({type:"ort_control", action:"resume"}); }
+        else { this.setAttribute("data-paused","1"); this.textContent = "继续"; post({type:"ort_control", action:"pause"}); }
+      });
+    }
+    var models = d.models || [];
+    if(models.length){
+      var head = document.createElement("div");
+      head.className = "page-sub"; head.style.marginTop = "16px";
+      head.textContent = "已装模型（下载 / 更新在「模型广场」）";
+      box.appendChild(head);
+      models.forEach(function(m){
+        var card = document.createElement("div");
+        card.className = "note"; card.style.marginTop = "8px";
+        card.innerHTML = '<b>'+esc(m.name)+'</b>　' + (m.installed ? tag(true,"已安装") : tag(false,"未安装"))
+          + '<br><span style="opacity:.7">'+esc(m.dir||"")+'</span>'
+          + fileList(m.files);
+        box.appendChild(card);
+      });
+    }
+  }
+
+  var MODEL_STATE = {};
+  // MuScriptor 三档（英文标签，与生成页精度卡一一对应）
+  var MUS_SIZES = [
+    { key: "small",  label: "Small",  hint: "≈ 2 GB VRAM · lightest & fastest" },
+    { key: "medium", label: "Medium", hint: "≈ 4 GB VRAM · balanced (recommended)" },
+    { key: "large",  label: "Large",  hint: "≈ 12 GB VRAM · highest quality (CPU-bound on 8 GB cards)" }
+  ];
+  var MUS_SEL = { small: false, medium: false, large: false };
+  var MUS_REPO = "iDQhonefully/adofai-muscriptor";
+  var OSN1_REPO = "iDQhonefully/adofai-osn1-onset";
+  var BSR_REPO = "iDQhonefully/adofai-bsroformer-sw";
+
+  // 模型广场专属样式（一次性注入；覆盖 shell-ui 靠来源顺序，故走 JS 注入 <style>）
+  (function(){
+    if(document.getElementById("mdl-style")) return;
+    var st = document.createElement("style"); st.id = "mdl-style";
+    st.textContent = [
+      // ---- Win11 风格自绘复选框：原生 input 隐身外观（appearance:none），事件/selector 全不变 ----
+      ".mdl-cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;vertical-align:-3px;flex:none;",
+      "border:1.5px solid var(--border);border-radius:5px;background:var(--fill-ctl);position:relative;cursor:pointer;",
+      "transition:background .16s ease,border-color .16s ease,transform .1s ease,box-shadow .16s ease}",
+      ".mdl-cb:hover{border-color:var(--text-dim)}",
+      ".mdl-cb:active{transform:scale(.88)}",
+      // Win11 黑勾：SVG 圆头折线（stroke 均匀、真居中），不是 border 拼的 L 形
+      ".mdl-cb::after{content:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.8L9.8 17.5L19 6.8' fill='none' stroke='black' stroke-opacity='.88' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\");",
+      "position:absolute;left:50%;top:50%;width:12px;height:12px;",
+      "transform:translate(-50%,-50%) scale(0);opacity:0;",   // 几何中心定位，勾形对称无重心偏移
+      "transition:transform .18s cubic-bezier(.2,1.6,.4,1),opacity .1s ease}",   // 弹性打勾（取消时缩回也有动画）
+      ".mdl-cb:checked{background:var(--accent);border-color:var(--accent);box-shadow:0 1px 4px color-mix(in srgb,var(--accent) 45%,transparent)}",
+      ".mdl-cb:checked::after{transform:translate(-50%,-50%) scale(1);opacity:1}",
+      ".mdl-cb:indeterminate{background:var(--accent);border-color:var(--accent)}",
+      ".mdl-cb:indeterminate::after{content:\"\";left:50%;top:50%;width:9px;height:2px;border:0;border-radius:1px;background:rgba(0,0,0,.88);",
+      "transform:translate(-50%,-50%) scaleX(1);opacity:1;transition:transform .16s cubic-bezier(.2,1.2,.4,1)}",
+      ".mdl-cb:disabled{background:var(--fill-strong);border-color:var(--border);cursor:default;box-shadow:none}",
+      ".mdl-cb:disabled:checked{background:var(--fill-strong)}",
+      ".mdl-cb:disabled:checked::after{content:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.8L9.8 17.5L19 6.8' fill='none' stroke='%237A7A82' stroke-opacity='.9' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")}",   // BSR 灰勾：淡色勾而不是黑勾
+      ".mdl-cb:disabled:indeterminate::after{background:var(--text-dim)}",
+      // ---- 手风琴：grid 0fr⇄1fr 过渡（铁律 D⑤：塌缩靠无 padding 的 inner）----
+      ".mdl-body{display:grid;grid-template-rows:0fr;border-top:1px solid transparent;",
+      "transition:grid-template-rows .28s cubic-bezier(.2,.7,.3,1),border-top-color .28s ease}",
+      ".mdl-body.open{grid-template-rows:1fr;border-top-color:var(--border)}",
+      ".mdl-body-in{min-height:0;overflow:hidden}",
+      // 组卡出现时的轻浮入（首次渲染一次）
+      "@keyframes mdl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
+      ".mdl-group{animation:mdl-in .3s ease both}"
+    ].join("");
+    document.head.appendChild(st);
+  })();
+
+  function mdlFilesOf(m, prefix){
+    return (m.files || []).filter(function(f){ return f.name.indexOf(prefix) === 0; });
+  }
+  function mdlMissing(files){
+    return (files || []).filter(function(f){ return !f.ok; }).map(function(f){ return f.name; });
+  }
+  function mdlSizeInstalled(files){
+    return files.length > 0 && files.every(function(f){ return f.ok; });
+  }
+  function mdlChip(f){
+    var sz = f.bytes ? ' · ' + fmtMB(f.bytes) : '';
+    return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 7px;border-radius:6px;font-size:12px;'
+      + (f.ok ? 'background:rgba(63,185,80,0.18);color:var(--ok)' : 'background:rgba(251,191,36,0.16);color:var(--warn)')
+      + '">' + esc(f.name) + sz + '</span>';
+  }
+  // Win11 风格复选框：自绘 .mdl-cb（见顶部注入样式），禁用即灰
+  function mdlBox(attrs){
+    return '<input type="checkbox" class="mdl-cb" ' + attrs + ' />';
+  }
+  function mdlHead(o){
+    // o: {repo, name, badge, sub, box, rev}
+    return '<div class="mdl-head" style="display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:default" data-head="'+esc(o.repo)+'">'
+      + '<span data-box>'+o.box+'</span>'
+      + '<span style="flex:1;min-width:0">'
+      +   '<span style="font-weight:600">'+esc(o.name)+'</span> '+o.badge
+      +   '<div style="opacity:.75;font-size:12px;margin-top:2px">'+esc(o.sub||'')+'</div>'
+      + '</span>'
+      + '<span style="opacity:.55;font-size:11.5px;white-space:nowrap">rev '+esc((o.rev||"").slice(0,10))+'</span>'
+      + '<button class="btn mdl-toggle" data-repo="'+esc(o.repo)+'" style="padding:2px 10px;font-size:13px">展开 ▾</button>'
+      + '</div>';
+  }
+  function mdlBody(o){
+    // grid 0fr 塌缩（铁律 D⑤）：inner 必须"无 padding/边框"才能收到 0；padding 再往里一层
+    return '<div class="mdl-body" data-body="'+esc(o.repo)+'">'
+      + '<div class="mdl-body-in">'
+      + '<div style="padding:8px 12px 10px 39px">'
+      + o.body
+      + '</div></div></div>';
+  }
+  function renderModels(items){
+    hostReplied("modellist");
+    var _s = $("modelStatus"); if(_s){ _s.textContent=""; _s.className="status"; }
+    var box = $("modelCard"); if(!box) return;
+    if(!items || !items.length){ box.innerHTML='<div class="empty">没有模型清单</div>'; return; }
+    MODEL_STATE = {};
+    var byRepo = {};
+    items.forEach(function(m){ byRepo[m.repo] = m; MODEL_STATE[m.repo] = { installed: !!m.installed, busy:false }; });
+
+    function group(m, o){
+      if(!m) return '';
+      return '<div class="note mdl-group" data-repo="'+esc(m.repo)+'" style="margin-top:10px;padding:0;overflow:hidden">'
+        + mdlHead({ repo:m.repo, name:o.name, badge:o.badge(m), sub:o.sub, box:o.box(m), rev:m.rev })
+        + mdlBody({ repo:m.repo, body:o.body(m) })
+        + '<div class="mi-progress" data-prog="'+esc(m.repo)+'" style="padding:0 12px 8px 39px"></div>'
+        + '</div>';
+    }
+
+    var html = "";
+
+    // ① BSR：置顶、必需、灰色勾选不可取消
+    var bsr = byRepo[BSR_REPO];
+    html += group(bsr, {
+      name: "BS-Roformer-SW 分离模型",
+      badge: function(m){ return m.installed ? '<span style="color:var(--ok)">✓ 已安装</span>' : '<span style="color:var(--warn)">未安装</span>'; },
+      sub: "音源分离 / 试听 / 采音 · 管线必需，不可取消",
+      box: function(){ return mdlBox("checked disabled"); },
+      body: function(m){
+        var chips = (m.files||[]).map(mdlChip).join("");
+        return chips + '<div style="margin-top:6px"><span class="mdl-reforce" data-repo="'+esc(m.repo)+'" style="color:var(--accent);font-size:12px;cursor:pointer">强制重新下载此组</span></div>';
+      }
+    });
+
+    // ② OSN1：默认不勾选，等用户勾
+    var osn1 = byRepo[OSN1_REPO];
+    html += group(osn1, {
+      name: "OSN1 采点模型（自研）",
+      badge: function(m){ return m.installed ? '<span style="color:var(--ok)">✓ 已安装</span>' : '<span style="color:var(--warn)">未安装</span>'; },
+      sub: "全曲采点 ONNX（人声/钢琴/旋律三轨同源）",
+      box: function(){ return mdlBox('data-osn1'); },
+      body: function(m){
+        var chips = (m.files||[]).map(mdlChip).join("");
+        return chips + '<div style="margin-top:6px"><span class="mdl-reforce" data-repo="'+esc(m.repo)+'" style="color:var(--accent);font-size:12px;cursor:pointer">强制重新下载此组</span></div>';
+      }
+    });
+
+    // ③ MuScriptor：展开 = 三张卡（英文 Small/Medium/Large），收起勾 = 三档全选
+    var mus = byRepo[MUS_REPO];
+    html += group(mus, {
+      name: "MuScriptor 转谱模型",
+      badge: function(m){ return m.installed ? '<span style="color:var(--ok)">✓ 已安装</span>' : '<span style="color:var(--warn)">未安装</span>'; },
+      sub: "逐轨转谱 ONNX · 收起态打勾 = 三档全下；展开可按档单选",
+      box: function(){ return mdlBox('data-mus-master'); },
+      body: function(m){
+        var cards = MUS_SIZES.map(function(s){
+          var files = mdlFilesOf(m, s.key + "/");
+          var inst = mdlSizeInstalled(files);
+          var chips = files.map(mdlChip).join("") || '<span style="opacity:.6;font-size:12px">（清单里没有该档文件）</span>';
+          return '<div data-size-card="'+s.key+'" style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--fill-weak,transparent)">'
+            + '<div style="display:flex;align-items:center;gap:8px">'
+            + '<input type="checkbox" class="mdl-cb" data-mus-size="' + s.key + '" ' + (MUS_SEL[s.key] ? "checked" : "")
+            + ' />'
+            + '<b style="font-size:13.5px">'+s.label+'</b>'
+            + (inst ? '<span style="color:var(--ok);font-size:12px">✓ installed</span>' : '<span style="color:var(--warn);font-size:12px">not installed</span>')
+            + '<span style="opacity:.7;font-size:12px;margin-left:auto;text-align:right">'+esc(s.hint)+'</span>'
+            + '</div>'
+            + '<div style="margin-top:4px">'+chips+'</div>'
+            + '</div>';
+        }).join("");
+        return cards + '<div style="margin-top:6px"><span class="mdl-reforce" data-repo="'+esc(m.repo)+'" style="color:var(--accent);font-size:12px;cursor:pointer">强制重新下载此组（全部档位）</span></div>';
+      }
+    });
+
+    html += '<div class="row" style="margin-top:12px;display:flex;align-items:center;gap:12px">'
+      + '<button class="btn" id="mdlDownload" style="min-width:140px">下载所选</button>'
+      + '<span id="mdlSummary" style="opacity:.8;font-size:12.5px"></span>'
+      + '</div>';
+
+    box.innerHTML = html;
+
+    // ---- 交互 ----
+    function grp(repo){ return box.querySelector('.mdl-group[data-repo="'+qsel(repo)+'"]'); }
+    function progEl(repo){ return grp(repo) ? grp(repo).querySelector(".mi-progress") : null; }
+
+    function updateMusMaster(){
+      var m = grp(MUS_REPO); if(!m) return;
+      var mb = m.querySelector("[data-mus-master]"); if(!mb) return;
+      var vals = MUS_SIZES.map(function(s){ return !!MUS_SEL[s.key]; });
+      var all = vals.every(Boolean), none = vals.every(function(v){ return !v; });
+      mb.checked = all; mb.indeterminate = !all && !none;
+    }
+    function updateSummary(){
+      var musN = MUS_SIZES.filter(function(s){ return MUS_SEL[s.key]; }).length;
+      var parts = [];
+      parts.push("分离模型（必需）");
+      var osn1cb = box.querySelector("[data-osn1]");
+      if(osn1cb && osn1cb.checked) parts.push("OSN1");
+      if(musN) parts.push("MuScriptor × " + musN + " 档");
+      var el = $("mdlSummary"); if(el) el.textContent = "将下载：" + parts.join(" + ") + "（已安装的文件自动跳过）";
+    }
+    updateMusMaster(); updateSummary();
+
+    Array.prototype.forEach.call(box.querySelectorAll(".mdl-toggle"), function(b){
+      b.addEventListener("click", function(){
+        var g = grp(b.getAttribute("data-repo")); if(!g) return;
+        var body = g.querySelector(".mdl-body");
+        var open = body.classList.toggle("open");
+        b.textContent = open ? "收起 ▴" : "展开 ▾";
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-mus-size]"), function(cb){
+      cb.addEventListener("change", function(){
+        MUS_SEL[cb.getAttribute("data-mus-size")] = cb.checked;
+        updateMusMaster(); updateSummary();
+      });
+    });
+    var osn1cb = box.querySelector("[data-osn1]");
+    if(osn1cb) osn1cb.addEventListener("change", updateSummary);
+    var master = box.querySelector("[data-mus-master]");
+    if(master) master.addEventListener("change", function(){
+      MUS_SIZES.forEach(function(s){ MUS_SEL[s.key] = master.checked; });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-mus-size]"), function(cb){
+        cb.checked = MUS_SEL[cb.getAttribute("data-mus-size")];
+      });
+      updateSummary();
+    });
+
+    // 强制重下（整组、含已安装文件）
+    Array.prototype.forEach.call(box.querySelectorAll(".mdl-reforce"), function(el){
+      el.addEventListener("click", function(){
+        var repo = el.getAttribute("data-repo");
+        var m = byRepo[repo]; if(!m) return;
+        sendDownload(repo, (m.files||[]).map(function(f){ return f.name; }));
+      });
+    });
+
+    // 底部下载按钮：勾选的组里只补缺失文件
+    var dlBtn = $("mdlDownload");
+    if(dlBtn) dlBtn.addEventListener("click", function(){
+      var jobs = [];   // [repo, files]
+      if(bsr){
+        var miss = mdlMissing(bsr.files);
+        if(miss.length) jobs.push([BSR_REPO, miss]);
+      }
+      var osn1cb = box.querySelector("[data-osn1]");
+      if(osn1cb && osn1cb.checked && osn1){
+        var miss1 = mdlMissing(osn1.files);
+        if(miss1.length) jobs.push([OSN1_REPO, miss1]);
+      }
+      if(mus){
+        MUS_SIZES.forEach(function(s){
+          if(!MUS_SEL[s.key]) return;
+          var miss = mdlMissing(mdlFilesOf(mus, s.key + "/"));
+          if(miss.length) jobs.push([MUS_REPO, miss]);
+        });
+      }
+      if(!jobs.length){
+        var _s2 = $("modelStatus");
+        if(_s2){ _s2.textContent = "所选内容均已安装，无需下载"; _s2.className = "status ok"; }
+        return;
+      }
+      jobs.forEach(function(j){ sendDownload(j[0], j[1]); });
+      dlBtn.disabled = true; dlBtn.textContent = "下载中…";
+    });
+
+    function sendDownload(repo, files){
+      MODEL_STATE[repo] = { busy: true };
+      post({ type: "modeldownload", repo: repo, files: files });
+      var p = progEl(repo);
+      if(p) p.innerHTML = '<div style="opacity:.8;font-size:12px">准备下载…</div>';
+    }
+    window.__mdlEnable = function(){
+      var b = $("mdlDownload"); if(b){ b.disabled = false; b.textContent = "下载所选"; }
+    };
+  }
+  // 容量/速度统一格式化：base-1000，<1 退一档、>1000 进一档。
+  function fmtCap(bytes){
+    bytes = Math.max(0, Number(bytes) || 0);
+    var units = ["B","KB","MB","GB","TB"];
+    var v = bytes, i = 0;
+    while (v >= 1000 && i < units.length-1){ v = v/1000; i++; }
+    while (v < 1 && i > 0){ v = v*1000; i--; }
+    if (i === 0) return Math.round(v) + " " + units[i];
+    if (v >= 100) return v.toFixed(0) + " " + units[i];
+    if (v >= 10)  return v.toFixed(1) + " " + units[i];
+    return v.toFixed(2) + " " + units[i];
+  }
+  // 速度：≥1MB/s 显示 MB/s，否则显示 KB/s（<1MB/s 自动退到 KB/s）。
+  function fmtSpeed(bps){
+    bps = Math.max(0, Number(bps) || 0);
+    if (bps >= 1000*1000*1000) return (bps/(1000*1000*1000)).toFixed(2) + " GB/s";
+    if (bps >= 1000*1000)      return (bps/(1000*1000)).toFixed(2) + " MB/s";
+    if (bps >= 1000)           return Math.round(bps/1000) + " KB/s";
+    return bps + " B/s";
+  }
+  function fmtMB(n){ return ((n||0)/1048576).toFixed(1) + " MB"; }
+  // 后台自动补运行时的状态（宿主 ort_auto 消息写入；ort_done 时清空）
+  var AUTO_DL = {arch:"", label:""};
+  // 轻量浮动提示：用于「后台自动补运行时」这种用户没点任何按钮、却真的在动的事。
+  // 🔴 必须让它可见 —— 悄悄下 900MB 会被当成在偷跑流量（2026-11-01）。
+  function autoStackNote(text, ms){
+    var el = document.getElementById("autoStackTip");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "autoStackTip";
+      el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:60;"
+        + "padding:9px 16px;border-radius:10px;font-size:13px;line-height:1.55;max-width:72vw;"
+        + "background:var(--fill-strong);color:var(--text);box-shadow:0 8px 26px rgba(0,0,0,.38);"
+        + "transition:opacity .3s;opacity:0;pointer-events:none";
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.opacity = "1";
+    clearTimeout(el._t);
+    if(ms) el._t = setTimeout(function(){ el.style.opacity = "0"; }, ms);
+  }
+  // ORT 运行时下载进度：宿主每 2MB 发一次 ort_progress（received/size/phase/speed）。
+  // 之前这条消息被直接丢弃，所以点下载只能看到按钮变"下载中…"、没有任何进度。
+  function renderOrtProgress(d){
+    var el = document.getElementById("ortProg"); if(!el) return;
+    var pauseBtn = document.getElementById("ortPauseBtn");
+    if(pauseBtn && (d.phase === "downloading" || d.phase === "extracting")) pauseBtn.style.display = "inline-block";
+    var size = d.size||0, rec = d.received||0;
+    var pct = size ? Math.min(100, Math.floor(100 * rec / size)) : 0;
+    var remain = Math.max(0, size - rec);
+    var info;
+    if (d.phase === "paused"){
+      info = "已暂停（点「继续」恢复）";
+      if(pauseBtn){ pauseBtn.textContent = "继续"; pauseBtn.setAttribute("data-paused","1"); }
+    }
+    else if (d.phase === "extracting") info = "解压中…";
+    else {
+      info = "下载中…　" + fmtCap(rec) + " / " + fmtCap(size) + "　剩 " + fmtCap(remain) + "　" + (d.speed ? fmtSpeed(d.speed) : "—");
+      if(pauseBtn && pauseBtn.getAttribute("data-paused") !== "1") pauseBtn.textContent = "暂停";
+    }
+    el.innerHTML = '<div style="height:6px;background:var(--fill-strong);border-radius:3px;overflow:hidden;margin:4px 0">'
+      + '<div style="height:100%;width:'+pct+'%;background:var(--accent);transition:width .2s"></div></div>'
+      + '<div style="opacity:.85;font-size:12px">'+info+'</div>';
+  }
+  function renderModelProgress(d){
+    if(!d || !d.repo) return;
+    var g = document.querySelector('.mdl-group[data-repo="'+qsel(d.repo)+'"]'); if(!g) return;
+    var el = g.querySelector(".mi-progress"); if(!el) return;
+    var size = d.size||0, rec = d.received||0;
+    var pct = size ? Math.min(100, Math.floor(100 * rec / size)) : 0;
+    var remain = Math.max(0, size - rec);
+    var info;
+    if (d.phase === "extracting") info = "解压中…";
+    else info = "已下 " + fmtCap(rec) + " / " + fmtCap(size) + "　剩 " + fmtCap(remain) + "　" + (d.speed ? fmtSpeed(d.speed) : "—");
+    el.innerHTML = '<div style="height:6px;background:var(--fill-strong);border-radius:3px;overflow:hidden;margin:4px 0">'
+      + '<div style="height:100%;width:'+pct+'%;background:var(--accent);transition:width .2s"></div></div>'
+      + '<div style="opacity:.85;font-size:12px">'+esc(d.file||"")+'　'+pct+'%　（'+(d.index||0)+'/'+(d.total_files||0)+'）　'+info+'</div>';
+  }
+  function renderModelDone(d){
+    if(!d || !d.repo) return;
+    var g = document.querySelector('.mdl-group[data-repo="'+qsel(d.repo)+'"]');
+    if(g){
+      var prog = g.querySelector(".mi-progress");
+      if(prog){ prog.innerHTML = d.ok
+        ? '<div style="color:var(--ok);font-size:12px">✓ 下载完成</div>'
+        : '<div style="color:var(--warn);font-size:12px">✗ '+esc(d.msg||"失败")+'</div>'; }
+    }
+    var st = MODEL_STATE[d.repo]; if(st){ st.busy = false; }
+    var anyBusy = Object.keys(MODEL_STATE).some(function(k){ return MODEL_STATE[k].busy; });
+    if(!anyBusy && window.__mdlEnable) window.__mdlEnable();
+    var _s = $("modelStatus");
+    if(_s){ _s.textContent = (d.repo.split("/").pop()) + (d.ok ? "：下载完成" : "：下载失败"); _s.className = "status " + (d.ok?"ok":"err"); }
+    if(d.ok) askHost("modellist", null, restartTip("modelStatus"));   // 刷新每档安装状态
+  }
   // ---- 设置 / 关于 ----
   function renderAppInfo(d){
     if(!d) return;
@@ -2476,7 +3217,7 @@
   $("overlayClose").addEventListener("click", function(){ hideOverlay(); });
 
   // ---- 生成阶段进度 + 引擎实时日志 ----
-  var GEN_T0 = 0, GEN_TICK = null, LAST_MSG = 0;
+  var GEN_T0 = 0, GEN_TICK = null, LAST_MSG = 0, STAGE_CUR = 0;
   var LOG_BUF = [], LOG_TIMER = null, LOG_MAX = 600;
   function clockStart(){
     GEN_T0 = Date.now(); LAST_MSG = Date.now();
@@ -2490,9 +3231,17 @@
     var s = Math.floor((Date.now()-GEN_T0)/1000);
     var pad = function(v){ return (v<10?"0":"")+v; };
     var gap = Math.floor((Date.now()-LAST_MSG)/1000);
+    // 🔴 静默解释必须跟着「走到了哪一步」走：
+    //   2026-11-26 群友截图里，引擎压根没起来（120s 内一步都没开始），
+    //   文案却写"正在做 GPU 重活，属正常"，把人误导成"在跑，再等等"。
+    var hint = "";
+    if(gap >= 45){
+      if(STAGE_CUR >= 2) hint = "（引擎静默中，正在做 GPU 重活，属正常）";
+      else if(STAGE_CUR === 1) hint = "（正在准备音频，稍候）";
+      else hint = "（正在启动谱面引擎，首次启动要加载依赖，可能需要几十秒）";
+    }
     el.textContent = "已运行 " + pad(Math.floor(s/60)) + ":" + pad(s%60)
-                   + "　·　最近输出 " + gap + " 秒前"
-                   + (gap>=45 ? "（引擎静默中，正在做 GPU 重活，属正常）" : "");
+                   + "　·　最近输出 " + gap + " 秒前" + hint;
   }
   function clockStop(){ if(GEN_TICK){ clearInterval(GEN_TICK); GEN_TICK=null; } GEN_T0=0; }
 
@@ -2527,6 +3276,7 @@
   function resetStages(){
     buildStageList();   // 先按当前采点方式重建阶段名，再清状态
     document.querySelectorAll("#stageList .st").forEach(function(el){ el.classList.remove("run","ok","err"); });
+    STAGE_CUR = 0;      // 还没进任何一步（此时静默 = 引擎还没起来）
     $("genLog").innerHTML = "";
     LOG_BUF = [];
     $("overlayTimer").textContent = "";
@@ -2535,6 +3285,7 @@
   function markStage(n, name, detail){
     LAST_MSG = Date.now();
     if(!n || n<1 || n>5) return;
+    STAGE_CUR = n;
     document.querySelectorAll("#stageList .st").forEach(function(el){
       var s = +el.getAttribute("data-st");
       if(s < n){ el.classList.remove("run","err"); el.classList.add("ok"); }
@@ -2826,6 +3577,53 @@
       if(d.ok) post({type:"getexplain"});
     }
     else if(d.type==="traininfo"){ renderTrain(d.data); }
+    else if(d.type==="train_progress"){ renderTrainProgress(d); }
+    else if(d.type==="train_started"){ trainStarted(d); }
+    else if(d.type==="train_done"){ trainDone(d); }
+    else if(d.type==="envinfo"){ renderEnv(d.data); }
+    else if(d.type==="modellist"){ renderModels(d.data ?? d.items); }
+    else if(d.type==="ort_progress"){
+      renderOrtProgress(d);
+      // 后台自动下载时用户多半不在环境页 ⇒ 用浮动条把进度带出来。
+      // 🔴 判「环境页是否在前」不能用 `$("ortProg")` 存在与否：SPA 切页保留 DOM，
+      //    元素一直在，只是隐藏 ⇒ 浮条永远不弹、用户完全看不到后台在下载。
+      var _ap = document.querySelector(".page.active");
+      var _envOn = !!_ap && _ap.id === "page-envcheck";
+      if(!_envOn && AUTO_DL.arch && d.phase === "downloading"){
+        var _p = d.size ? Math.floor(100*(d.received||0)/d.size) : 0;
+        autoStackNote("正在为你的显卡补齐 " + AUTO_DL.label + " 运行时（" + _p + "%），装好后分离会自动走显卡");
+      }
+    }
+    else if(d.type==="ort_auto"){
+      // 后端判定「这张卡用得上、但那套运行时没装」⇒ 启动时自动补。先说明白在干什么。
+      AUTO_DL.arch = d.arch || ""; AUTO_DL.label = d.label || "";
+      autoStackNote("检测到你的显卡（" + (d.name||"NVIDIA") + "）需要 " + (d.label||"") 
+        + " 运行时，正在后台补齐约 900MB —— 装好后分离会改用显卡，快 3~4 倍、还省内存", 9000);
+    }
+    else if(d.type==="ort_done"){
+      var _pb = document.getElementById("ortPauseBtn");
+      if(_pb){ _pb.style.display = "none"; _pb.removeAttribute("data-paused"); }
+      var _op = document.getElementById("ortProg");
+      if(d.ok){
+        if(_op){ _op.innerHTML = '<div style="color:var(--ok);font-size:12px">✓ 已下载完成</div>'; }
+        var ob = document.getElementById("ortDlBtn");
+        if(ob){ ob.disabled = true; ob.textContent = "已下载"; }
+        var _es = document.getElementById("envStatus");
+        if(_es){ _es.textContent = "运行时已就绪，分离会自动走显卡"; _es.className = "status ok"; }
+      } else {
+        if(_op){ _op.innerHTML = '<div style="color:var(--warn);font-size:12px">✗ '+esc(d.msg||"下载失败")+'</div>'; }
+        var ob2 = document.getElementById("ortDlBtn");
+        if(ob2){ ob2.disabled = false; ob2.textContent = "重试下载"; }
+      }
+      if(AUTO_DL.arch){
+        autoStackNote(d.ok
+          ? ("✓ " + AUTO_DL.label + " 运行时已就绪，之后分离会走显卡（快 3~4 倍、还省内存）")
+          : ("自动补齐 " + AUTO_DL.label + " 运行时没成功，可在「环境检测」页手动重试"), 8000);
+        AUTO_DL.arch = "";
+      }
+    }
+    else if(d.type==="model_progress"){ renderModelProgress(d); }
+    else if(d.type==="model_done"){ renderModelDone(d); }
     else if(d.type==="appinfo"){ renderAppInfo(d.data); }
     else if(d.type==="cleaned"){
       $("cleanStatus").textContent = d.text || "已清理";

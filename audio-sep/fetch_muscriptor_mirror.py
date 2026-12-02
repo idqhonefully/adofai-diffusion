@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -7,7 +8,7 @@ and provides SHA256 checksums.  It may let you skip the official HuggingFace gat
 
 Usage:
     mus_env\\Scripts\\python.exe fetch_muscriptor_mirror.py --size medium
-    mus_env\\Scripts\\python.exe fetch_muscriptor_mirror.py --size large --out-dir D:\\models
+    mus_env\\Scripts\\python.exe fetch_muscriptor_mirror.py --size large --out-dir <输出目录>
 
 The script respects HF_ENDPOINT / HF_TOKEN if set, and defaults endpoint to
 https://hf-mirror.com for users in mainland China.

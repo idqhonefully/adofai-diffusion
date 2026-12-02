@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """端到端验证 osn1_pipeline（torch-free，默认 onset 检测器 + 两道过滤）。
 

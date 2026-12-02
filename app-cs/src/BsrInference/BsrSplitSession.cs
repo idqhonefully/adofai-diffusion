@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.ML.OnnxRuntime;
@@ -21,6 +22,9 @@ static class OrtTune
         => bool.TryParse(Environment.GetEnvironmentVariable(name), out var v) && v;
     public static int Int(string name)
         => int.TryParse(Environment.GetEnvironmentVariable(name), out var v) ? v : 0;
+    /// <summary>未设置 ⇒ 默认开（dflt=true）；显式设 0/false ⇒ 关。用于「新行为默认生效、可回退」的旋钮。</summary>
+    public static bool On(string name, bool dflt = true)
+        => bool.TryParse(Environment.GetEnvironmentVariable(name), out var v) ? v : dflt;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -155,12 +159,25 @@ public sealed class BsrSplitSession : IDisposable
         if (OrtTune.Flag("ADOFAI_ORT_NO_MEMPATTERN")) so.EnableMemoryPattern = false;
         if (OrtTune.Flag("ADOFAI_ORT_MODEL_DIRECT"))
             so.AddSessionConfigEntry("session.use_ort_model_bytes_directly", "1");
+        // 前 _cpuSegs 段不挂 CUDA ⇒ 大张量留在内存条上，显卡省下这几个 GB。
         if (_useCuda)
         {
             // ORT 1.30：V1 符号 OrtSessionOptionsAppendExecutionProvider_CUDA 已移除，
             // 必须走 OrtCUDAProviderOptions（→ ..._CUDA_V2 入口）。
             using var cudaOpt = new OrtCUDAProviderOptions();
-            cudaOpt.UpdateOptions(new Dictionary<string, string> { ["device_id"] = "0" });
+            var copts = new Dictionary<string, string> { ["device_id"] = "0" };
+            // 🔴 显存按需增长（2026-10-31）：默认 kNextPowerOfTwo 会让 arena 一次圈走
+            //    远超实际需求的大块，4G 卡（GTX 1050 Ti）直接放不下。Python 单体路径
+            //    (osn1_pipeline.get_bsr_session) 一直是 kSameAsRequested，C# 端口漏了这行。
+            //    HEURISTIC 同时避免 cudnn 穷举搜索挑走大 workspace。
+            //    只改「怎么要显存」，不改算子数值 ⇒ 输出不变。
+            //    ADOFAI_ORT_CUDA_ARENA=0 可回退旧行为（仅供对照排查）。
+            if (OrtTune.On("ADOFAI_ORT_CUDA_ARENA"))
+            {
+                copts["arena_extend_strategy"] = "kSameAsRequested";
+                copts["cudnn_conv_algo_search"] = "HEURISTIC";
+            }
+            cudaOpt.UpdateOptions(copts);
             so.AppendExecutionProvider_CUDA(cudaOpt);
         }
         return new InferenceSession(path, so);

@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """osn1_pipeline.py — torch-free OSN1 默认 onset 检测器（零 torch 全链路）
 

@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """precompute_bsr_mel.py — 用【原版 BS-Roformer (PyTorch + CUDA)】离线分离训练歌，
 预计算 OnsetNet 训练用的 7 通道 mel，落盘到 BSR_CACHE_DIR。
@@ -56,10 +57,8 @@ CFGY = os.path.join(MODEL_DIR, "BS-Rofo-SW-Fixed.yaml")
 
 # ---------------- 缓存 / 数据 ----------------
 CACHE_DIR = os.environ.get("BSR_CACHE_DIR",
-                           r"<REPO>\audio-sep\bsr_train_cache")
-TRAIN_ROOT = os.environ.get("BSR_TRAIN_ROOT",
-                           os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                        "..", "precompute_train_root"))
+                           r"D:\adofai-studio\audio-sep\bsr_train_cache")
+TRAIN_ROOT = r"D:\last_bak\adofai_diffusion_before_setspeed\train_single"
 TARGET_SR = 44100          # BSR 模型采样率
 AUD_EXT = (".ogg", ".mp3", ".wav", ".flac")
 

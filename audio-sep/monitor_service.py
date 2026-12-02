@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """OSN1 7 通道重训流水线 - 只读状态监控服务 (stdlib only).
@@ -6,9 +7,9 @@
 """
 import http.server, socketserver, json, os, subprocess, sys, re, time
 
-CACHE_DIR   = r"<REPO>\audio-sep\bsr_train_cache"
-PRE_LOG    = r"<REPO>\audio-sep\bsr_precompute_7ch.log"
-TRAIN_LOG  = r"<REPO>\audio-sep\bsr_train.log"
+CACHE_DIR   = r"D:\adofai-studio\audio-sep\bsr_train_cache"
+PRE_LOG    = r"D:\adofai-studio\audio-sep\bsr_precompute_7ch.log"
+TRAIN_LOG  = r"D:\adofai-studio\audio-sep\bsr_train.log"
 TARGET     = 264
 EPOCHS     = 80
 BATCHES    = 979          # 每 epoch 批数(实测)

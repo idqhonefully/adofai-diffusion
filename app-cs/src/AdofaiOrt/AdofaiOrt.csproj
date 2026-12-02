@@ -10,12 +10,18 @@
     <RootNamespace>AdofaiStudio.BsrInference</RootNamespace>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- 与 BsrInference 同口径：cuda118 运行时包里是 1.16 托管绑定，必须用
+         -p:OrtManagedVersion=1.16.3 单独编一份，否则程序集绑定失败。 -->
+    <OrtManagedVersion Condition="'$(OrtManagedVersion)'==''">1.30.0</OrtManagedVersion>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- 标准 CPU 托管包装：ORT 1.30 的 .NET 托管包装（Microsoft.ML.OnnxRuntime.Managed）
          在 CPU/GPU 原生包间共用同一份，CUDA 启用与否完全由【原生 dll】决定，与托管包无关。
          因此保留 CPU 托管包即可；CUDA 原生 dll 由下方 DeployCudaNative 目标从 venv 的
          onnxruntime_gpu 包拷入（那份基库是带 ORT_USE_CUDA 的真·CUDA 版）。 -->
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OrtManagedVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -62,6 +68,13 @@
           DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy Condition="$(_haveCuda)" SourceFiles="@(_cudnnRt)"
           DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <!-- 🔴 同一套运行时还必须进 runtimes/win-x64/native：ORT 的托管加载器**优先**从那里取
+         onnxruntime_providers_cuda.dll，而该目录里若只有 4 个 onnxruntime dll、没有
+         cudart64_13/cublasLt64_13/cudnn64_9，就会报
+         Error 126「找不到指定的模块 … no dependency issue could be determined」（2026-11-27 实测）。
+         分发树里没有这个子目录所以没事，dev 构建（dotnet build/publish）会生成它 ⇒ 必须补。 -->
+    <Copy Condition="$(_haveCuda)" SourceFiles="@(_ortCudaNative);@(_cudaRt);@(_cudnnRt)"
+          DestinationFolder="$(OutDir)runtimes/win-x64/native" SkipUnchangedFiles="true" />
 
     <Message Condition="$(_haveCuda)" Importance="high"
              Text="[DeployCudaNative] 已部署 CUDA 原生 dll → $(OutDir)（基库+providers_cuda+CUDA运行时）" />

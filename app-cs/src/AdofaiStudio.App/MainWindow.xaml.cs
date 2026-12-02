@@ -1,5 +1,7 @@
-using System.Diagnostics;
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+﻿using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
@@ -81,6 +83,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // 训练进度回投：PostToWeb 内部已按 UI 线程编组（后台读 stdout 的线程可以直调）
+        TrainingRunner.Post = payload => PostToWeb(payload);
 
         if (!NativeChrome) ApplyFramelessChrome();
 
@@ -445,6 +450,22 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(Paths.WebViewCache);
             Log.Write("WebView2 缓存目录: " + Paths.WebViewCache);
 
+            // ONNX IR 钳制自愈：cuda118 栈（10 系显卡）是 ORT 1.16.3，只吃 IR≤9。
+            // 旧版下载留下的 IR13 模型会让 10 系直接报 Unsupported model IR version ⇒ 启动时静默修好。
+            _ = Task.Run(() =>
+            {
+                var (fixedN, scannedN) = HostApi.IrFixup();
+                if (fixedN > 0) Log.Write("IR 钳制自愈完成：修正 " + fixedN + "/" + scannedN + " 个模型（10 系 ORT 只吃 IR≤9）");
+            });
+
+            // 引擎补丁：装过运行时的老用户不会再重下那 1G 的包，引擎永远停在旧版。
+            // 几十 KB 的补丁在后台静默补上（不 await：网络慢也不能挡住窗口起来）。
+            _ = Task.Run(async () =>
+            {
+                try { await EnsureEnginesAsync(); }
+                catch (Exception ex) { Log.Write("引擎补丁异常：" + ex.Message); }
+            });
+
             var env = await CoreWebView2Environment.CreateAsync(null, Paths.WebViewCache, BuildEnvOptions());
             await View.EnsureCoreWebView2Async(env);
 
@@ -454,6 +475,15 @@ public partial class MainWindow : Window
             _core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             _core.WebMessageReceived += OnWebMessage;
             _core.ProcessFailed += (_, args) => Log.Write("【WebView2 进程异常】" + args.ProcessFailedKind);
+
+            // 自动补「这张显卡用得上、但没装」的那套运行时。
+            // 🔴 必须等 WebView 起来再跑：它要发 ort_auto / ort_progress 让用户看见进度，
+            //    `_core` 为 null 时消息直接丢掉 ⇒ 变成悄悄下 900MB（像在偷跑流量）。
+            _ = Task.Run(async () =>
+            {
+                try { await EnsureUsableStackAsync(); }
+                catch (Exception ex) { Log.Write("自动补运行时异常：" + ex.Message); }
+            });
 
             // ★ 页面里的外链一律丢给系统默认浏览器（「关于」页的贡献者链接就是这么走的）。
             //   不加这两条的后果，两种写法各坏一种：
@@ -721,11 +751,81 @@ public partial class MainWindow : Window
 
             case "traininfo":
                 PostToWeb(HostApi.TrainInfo());
+                // 顺带把训练进度快照发一遍：页面重开/刷新时不至于显示成「没在跑」
+                PostToWeb(TrainingRunner.Status());
+                break;
+
+            // 页面里的外链（目前只有「去下载训练运行时」）。只放行魔搭，别的地方一律不开。
+            case "open_url":
+                OpenExternalLink(msg.TryGetProperty("url", out var lk) ? (lk.GetString() ?? "") : "");
+                break;
+
+            // 训练（采点模型 OSN1）：只开开关，绝不自动拉起 —— 启动永远来自用户点按钮。
+            case "train_start":
+                PostToWeb(TrainingRunner.Start(
+                    msg.TryGetProperty("epochs", out var tre) && tre.TryGetInt32(out var trei) ? trei : 60,
+                    msg.TryGetProperty("batch", out var trb) && trb.TryGetInt32(out var trbi) ? trbi : 8,
+                    msg.TryGetProperty("limit", out var trl) && trl.TryGetInt32(out var trli) ? trli : 0,
+                    // 训练方式：页面不给就按「微调」走 —— 默认永远是在主人模型上继续练
+                    msg.TryGetProperty("mode", out var trm) && trm.ValueKind == JsonValueKind.String
+                        ? trm.GetString() : "finetune",
+                    // 转正：只有页面明确勾了才会替换正式权重
+                    msg.TryGetProperty("promote", out var trp) && trp.ValueKind == JsonValueKind.True));
+                break;
+
+            case "train_stop":
+                PostToWeb(TrainingRunner.Stop());
+                break;
+
+            case "trainstatus":
+                PostToWeb(TrainingRunner.Status());
+                break;
+
+            case "envinfo":
+                PostToWeb(HostApi.EnvInfo());
+                break;
+
+            case "modellist":
+                PostToWeb(HostApi.ModelList());
+                break;
+
+            case "modeldownload":
+                {
+                    var repo = msg.TryGetProperty("repo", out var rp) ? (rp.GetString() ?? "") : "";
+                    var info = HostApi.FindRepo(repo);
+                    if (info == null)
+                    {
+                        PostToWeb(new { type = "model_done", repo, ok = false, msg = "未知模型仓库" });
+                        break;
+                    }
+                    var (rev, dir, files) = info.Value;
+                    // 模型广场改版：前端可勾选只下某几档/缺失文件，带 files 数组则取与清单的交集作为子集
+                    if (msg.TryGetProperty("files", out var fs) && fs.ValueKind == JsonValueKind.Array)
+                    {
+                        var subset = fs.EnumerateArray()
+                            .Select(x => x.GetString())
+                            .Where(s => !string.IsNullOrEmpty(s))
+                            .Select(s => s!)
+                            .Intersect(files, StringComparer.Ordinal)
+                            .ToArray();
+                        if (subset.Length > 0) files = subset;
+                    }
+                    _ = Task.Run(() => DownloadModelAsync(repo, rev, dir, files));
+                }
                 break;
 
             case "cleanwork":
                 PostToWeb(HostApi.CleanWork());
                 break;
+
+            case "ortdownload":
+                {
+                    // 🔴 前端「下载适配运行时」按钮早就在发这条消息，但 C# 壳一直没有分支处理 ⇒
+                    //    点了毫无反应（内测群友 2026-10-20 报「那些依赖根本下不了」）。
+                    var arch = msg.TryGetProperty("arch", out var ar) ? (ar.GetString() ?? "cuda13") : "cuda13";
+                    _ = Task.Run(() => DownloadOrtExtrasAsync(arch));
+                    break;
+                }
 
             case "openfile":
                 ShellOpen(msg.TryGetProperty("path", out var op1) ? op1.GetString() : null, isFile: true);
@@ -869,6 +969,444 @@ public partial class MainWindow : Window
         Log.Write("auto_load_studio: " + path);
         var js = $"try{{ if(window.__dsh && window.__dsh.load) window.__dsh.load({JsonSerializer.Serialize(path)}); }}catch(e){{}}";
         _ = _core?.ExecuteScriptAsync(js);
+    }
+
+    // ---------------------------------------------------------------- 模型下载（ModelScope）
+
+    // 🔴 魔搭风控会 403 无 UA 的客户端（群友 2026-10-19 实测）；显式带 UA 放行
+    private static readonly HttpClient _modelClient = MakeModelClient();
+    private static HttpClient MakeModelClient()
+    {
+        var c = new HttpClient { Timeout = TimeSpan.FromHours(2) };
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) ADOFAIStudio/1.0");
+        return c;
+    }
+    // 模型广场一次可勾多组（最多 5 个 job 并发打魔搭，风控 403 嫌疑）——全局串行闸，排队逐组下载
+    private static readonly SemaphoreSlim _dlGate = new(1, 1);
+
+    private static string HumanHttp(int code) => code switch
+    {
+        403 => "魔搭暂时拒绝访问（403，多为短时风控/限流，请几分钟后再试）",
+        404 => "魔搭上找不到该文件（404，程序与仓库版本不匹配，请更新程序）",
+        429 => "请求太频繁被限流（429，请几分钟后再试）",
+        >= 500 => "魔搭服务暂时不可用（HTTP " + code + "）",
+        _ => "HTTP " + code,
+    };
+
+    // 环境检测页「下载适配运行时」：每档 = ORT 本体 + CUDA 补包（魔搭，rev 钉死）
+    //  🔴 10 系（cuda118）必须两个包都下：本体 922MB 提供 cudart64_11/cublas64_11/cudnn64_8/nvrtc64_112_0，
+    //     补包 787MB 提供 cublasLt64_11/cufft64_10/VC —— 只下补包探测永远不会通过。
+    private static readonly (string repo, string rev, string dir, string[] zips)[] OrtRuntimes =
+    {
+        ("iDQhonefully/adofai-ort-cuda13", "899de6fffcc7a00c6bdb613a49b03e44210ae74b", "cuda13",
+            new[] { "onnxruntime-win-x64-cuda13.zip", "ort-extras-cuda13.zip" }),
+        ("iDQhonefully/adofai-ort-cuda118", "fc5edf37792b14a74b33b54fa71c817b1811d62b", "cuda118",
+            new[] { "onnxruntime-win-x64-cuda118.zip", "ort-extras-cuda118.zip" }),
+    };
+
+    // ── 引擎小补丁 ────────────────────────────────────────────────────────────
+    // 分发版自己不带推理引擎，引擎只存在于魔搭的运行时包里（本体 1.17G / 922M）。
+    // 老用户装过一次后 `.done_<zip>` 标记命中就再也不会重下 ⇒ 他们手上的引擎永远是旧的
+    // （CUDA 版本选对、4G 判据这些修复统统拿不到）。补丁包只有 AdofaiOrt.dll +
+    // BsrInference.dll + audio-sep/{ort_cli_shim,mus_ort_cli}.py + engine_ver.txt，
+    // 压缩后约 46KB，启动时比对版本、静默覆盖。
+    //
+    // 🔴 版本号唯一真值源 = 这个常量。改引擎必须改它，否则老用户拿不到新引擎；
+    //    `D:\ms_publish\build_engine_patch.py` 会从这里读出来写进补丁包（不让两处各写一份）。
+    //    2026.11.01-2：算力门槛改成按栈区分（cuda13 要 sm_70、cuda118 要 sm_60），
+    //    Pascal 卡配 cuda13 不再白撞 `cudaGetDeviceCount 801`，改为事前走 CPU 并提示换 11.8。
+    //    2026.11.01-3：诊断日志加环境抬头（卡/驱动/显存/内存/栈/算力），回退 CPU 那次的结果
+    //    也留痕；CPU 分离内存不足时把「总内存/可用内存/实测要 4400MB」直接摆给用户。
+    //    2026.11.01-4：事前走 CPU 那条路径也带上建议（原先 advice 为空 ⇒ 用户只看到
+    //    「内存不够」，不知道自己的卡换 11.8 就能用显卡、还少占 1.5GB 内存）。
+    //    2026.11.01-5：1050 Ti 那台的真问题 —— 卡能吃 cuda118，却装成 cuda13 ⇒ 分离降级 CPU
+    //    再撞内存不足。三个改动：① 内存不足时第一句先说「显卡本来就能用」，不再劝加内存；
+    //    ② 内存明显不够时不再白跑 37 秒 CPU；③ 启动时自动把「用得上但没装」的那套运行时补下。
+    //    2026.11.01-6：诊断日志重写。旧日志只有 CMD/RC/一坨 ORT 英文，且只在失败时写：
+    //    没有环境、没有「为什么走 CPU」、没有耗时和峰值内存 ⇒ 「一首 90 秒」这种问题
+    //    根本没法从日志回答。现在一次运行一个文件，抬头写全环境与版本（含 engine_ver.txt，
+    //    可反查补丁是否落地），每次调用追加「判定理由/命令/结果/耗时/峰值内存/结论」，
+    //    退出时再补一段小结。
+    //    2026.11.01-7：修掉一个从上线起就存在的死结 ——「显卡失败 → 自动回退处理器」
+    //    在处理器跑成功之后**仍然会抛异常**（少了一个 return），于是数据算出来了、
+    //    界面却报「分离失败」。七修连带：回退成功时日志写成「已自动改用处理器完成」。
+    //    2026.11.01-8：把 shim 自己的版本号印进日志抬头（8 只是补上这行版本标记，
+    //    内容与 -7 相同；补丁按版本号判断要不要下发，所以内容动了必须升号）。
+    //    2026.11.01-9：C++ 的 `bad allocation`（中间是空格）原来不认，被归成「其它错误」⇒
+    //    内存不足这件事没传达出去（群友 14:36 日志就是这句）。分类词改成 bad alloc，两种写法都收。
+    //    2026.11.27-1：转谱 KV cache 常驻显存（IOBinding 双缓冲），medium 384.7→30ms/步、
+    //    端到端 46s→8s，输出逐位不变；顺带修 CUDA 路径的 stderr 管道死锁。
+    //    2026.11.27-2：cuda118 那套（ORT 1.16.3）不认 use_tf32 键 ⇒ 按档去掉；
+    //    它上卡也只有处理器级别的速度（217 vs 228ms/步），故这一档不再上卡。
+    private const string EngineVer = "2026.11.27-2";
+
+    private static string LocalEngineVer(string arch)
+    {
+        try
+        {
+            var f = Path.Combine(Paths.StudioRoot, arch, "engine_ver.txt");
+            return File.Exists(f) ? File.ReadAllText(f).Trim() : "";
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>
+    /// 把某档栈里的引擎补到当前版本。**不占下载闸**（调用方持有 `_dlGate` 时也安全）。
+    /// 只在「运行时已装、但引擎版本不是当前版本」时才联网；失败只记日志，不打断用户。
+    /// </summary>
+    private async Task<bool> EnginePatchCoreAsync(string arch, string repo, string rev)
+    {
+        var dir = Path.Combine(Paths.StudioRoot, arch);
+        if (!File.Exists(Path.Combine(dir, "AdofaiOrt.dll"))) return false;   // 运行时没装，不掺和
+        var have = LocalEngineVer(arch);
+        if (have == EngineVer) return false;                                  // 已是最新
+
+        var zipName = "engine-" + arch + ".zip";
+        var url = "https://modelscope.cn/models/" + repo + "/resolve/" + rev + "/" + zipName;
+        var tmpZip = Path.Combine(Paths.StudioRoot, ".tmp_" + zipName);
+        var stage = Path.Combine(Paths.StudioRoot, ".tmp_engine_" + arch);
+        try
+        {
+            Log.Write("引擎补丁：本地「" + (have.Length == 0 ? "未记录" : have) + "」→ 目标「" + EngineVer + "」，开始下载");
+            using (var resp = await _modelClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+            {
+                if (!resp.IsSuccessStatusCode)
+                {
+                    Log.Write("引擎补丁下载失败：" + HumanHttp((int)resp.StatusCode) + "（" + zipName + "）");
+                    return false;
+                }
+                await using var src = await resp.Content.ReadAsStreamAsync();
+                await using var dst = File.Create(tmpZip);
+                await src.CopyToAsync(dst);
+            }
+
+            // 先解到暂存目录再逐个覆盖：engine_ver.txt **最后**写，它等于"补丁已完成"的标记。
+            // 半路失败会留下旧版本号 ⇒ 下次启动自动重试，不会误判成已更新。
+            if (Directory.Exists(stage)) Directory.Delete(stage, true);
+            ZipFile.ExtractToDirectory(tmpZip, stage, true);
+            foreach (var f in new[] { "AdofaiOrt.dll", "BsrInference.dll" })
+                File.Copy(Path.Combine(stage, f), Path.Combine(dir, f), true);
+
+            // 🔴🔴 带目录层级的条目按「包根相对路径」覆盖（2026-11-01 扩）：
+            //    引擎之外，真正要紧的一堆修复在 Python 侧（选档 cuda_arch、118 栈优先、
+            //    显存/算力判据、失败回退 CPU、说人话文案）—— 它们都在 audio-sep/ort_cli_shim.py。
+            //    只补两个 dll 的话，老用户永远拿不到这些，症状就是「明明修了还中招」
+            //    （2026-11-01 群友 GT 730 就是装完补丁照旧 ARCH_MISMATCH）。
+            var root = Path.GetFullPath(Paths.StudioRoot);
+            foreach (var srcFile in Directory.GetFiles(stage, "*", SearchOption.AllDirectories))
+            {
+                var rel = Path.GetRelativePath(stage, srcFile);
+                if (rel.IndexOf(Path.DirectorySeparatorChar) < 0) continue;   // 根目录几个已在上面处理
+                var dstFile = Path.GetFullPath(Path.Combine(root, rel));
+                if (!dstFile.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;  // 防目录穿越
+                Directory.CreateDirectory(Path.GetDirectoryName(dstFile)!);
+                AtomicReplace(srcFile, dstFile);
+            }
+            File.Copy(Path.Combine(stage, "engine_ver.txt"), Path.Combine(dir, "engine_ver.txt"), true);
+            Directory.Delete(stage, true);
+            try { File.Delete(tmpZip); } catch { }
+            Log.Write("引擎补丁已就位：" + arch + " → " + EngineVer);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // 最常见：dll 正被 Python 推理进程占着。不打扰用户，下次启动再补。
+            Log.Write("引擎补丁未能应用(" + arch + ")：" + ex.Message);
+            try { if (File.Exists(tmpZip)) File.Delete(tmpZip); } catch { }
+            try { if (Directory.Exists(stage)) Directory.Delete(stage, true); } catch { }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 原子替换：先写 `.new` 再 Move 覆盖。
+    ///
+    /// 🔴 为什么不能直接 File.Copy(..., true)：补丁会覆盖 **正在被 Python 解释器使用** 的
+    ///    `audio-sep/ort_cli_shim.py`。直接覆盖若中途失败（杀毒锁定/磁盘满/进程抢占），
+    ///    目标文件会被截断成半个 —— 那 Python 侧就整个起不来了，比不更新严重得多。
+    ///    Move 是原子操作：要么换成新的，要么原文件原封不动。
+    /// </summary>
+    private static void AtomicReplace(string src, string dst)
+    {
+        var tmp = dst + ".new";
+        File.Copy(src, tmp, true);
+        try
+        {
+            File.Move(tmp, dst, true);
+        }
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw;                    // 交给外层 catch：记日志、留下旧版本号、下次启动重试
+        }
+    }
+
+    /// <summary>启动时把「这张显卡用得上、但没装」的那套运行时补上。</summary>
+    /// <remarks>
+    /// 2026-11-01 群友 GTX 1050 Ti：他装的是 CUDA 13（Pascal 跑不了），分离只能降级到 CPU，
+    /// 而 CPU 分离要 4.4GB 内存 —— 最后报「内存不够」。可他的卡明明换个运行时就能用显卡
+    /// （快 3~4 倍、还省 1.5GB 内存）。全程没人告诉他，也没人替他装。
+    /// 这里在启动时静默补下（**仅在已装过另一套、且显卡够得着时**，不凭空下 900MB）。
+    /// 关掉：环境变量 ADOFAI_NO_AUTO_RUNTIME=1。
+    /// </remarks>
+    private async Task EnsureUsableStackAsync()
+    {
+        if (Environment.GetEnvironmentVariable("ADOFAI_NO_AUTO_RUNTIME") == "1") return;
+        HostApi.StackNeed s;
+        try { s = HostApi.ProbeStackNeed(); }
+        catch (Exception ex) { Log.Write("自动补运行时：探测失败 " + ex.Message); return; }
+        if (!s.need) return;
+        Log.Write("显卡 " + s.name + " 该用 " + s.arch + " 那套运行时、但本机没装 ⇒ 后台自动补齐");
+        var label = s.arch == "cuda118" ? "CUDA 11.8" : "CUDA 13";
+        var note = JsonSerializer.Serialize(new { type = "ort_auto", arch = s.arch, label, name = s.name });
+        Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(note)));
+        await DownloadOrtExtrasAsync(s.arch);
+    }
+
+    /// <summary>启动时静默补齐两档引擎（串在下载闸后面，避免和运行时下载抢带宽）。</summary>
+    private async Task EnsureEnginesAsync()
+    {
+        await _dlGate.WaitAsync();
+        try
+        {
+            foreach (var it in OrtRuntimes)
+                await EnginePatchCoreAsync(it.dir, it.repo, it.rev);
+        }
+        finally { _dlGate.Release(); }
+    }
+
+    private async Task DownloadOrtExtrasAsync(string arch)
+    {
+        await _dlGate.WaitAsync();
+        try
+        {
+            var item = OrtRuntimes.FirstOrDefault(x => x.dir == arch);
+            if (item.repo == null)
+            {
+                var bad = JsonSerializer.Serialize(new { type = "ort_done", ok = false, msg = "未知的运行时类型：" + arch });
+                Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(bad)));
+                return;
+            }
+            var dstDir = Path.Combine(Paths.StudioRoot, item.dir);
+            Directory.CreateDirectory(dstDir);
+
+            for (int zi = 0; zi < item.zips.Length; zi++)
+            {
+                var zipName = item.zips[zi];
+                var marker = Path.Combine(dstDir, ".done_" + zipName);
+                if (File.Exists(marker)) continue;   // 已装过（重试时只补缺的包）
+
+                var url = "https://modelscope.cn/models/" + item.repo + "/resolve/" + item.rev + "/" + zipName;
+                var tmpZip = Path.Combine(Paths.StudioRoot, ".tmp_" + zipName);
+
+                HttpResponseMessage? resp = null;
+                string? httpErr = null;
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    httpErr = null;
+                    try
+                    {
+                        resp = await _modelClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                        if (!resp.IsSuccessStatusCode)
+                        {
+                            httpErr = HumanHttp((int)resp.StatusCode);
+                            resp.Dispose(); resp = null;
+                            if (attempt < 3) { await Task.Delay(TimeSpan.FromSeconds(10 * attempt)); continue; }
+                            break;
+                        }
+                        break;
+                    }
+                    catch (Exception) when (attempt < 3)
+                    {
+                        httpErr = "网络波动，正在重试…";
+                        if (resp != null) { resp.Dispose(); resp = null; }
+                        await Task.Delay(TimeSpan.FromSeconds(10 * attempt));
+                    }
+                }
+                if (resp == null)
+                {
+                    var f = JsonSerializer.Serialize(new { type = "ort_done", ok = false, msg = (httpErr ?? "下载失败") + "（" + zipName + "）" });
+                    Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(f)));
+                    return;
+                }
+
+                using (resp)
+                {
+                    var size = resp.Content.Headers.ContentLength ?? 0L;
+                    var sw = Stopwatch.StartNew();
+                    await using var src = await resp.Content.ReadAsStreamAsync();
+                    await using var dst = File.Create(tmpZip);
+                    var buf = new byte[1 << 16];
+                    long received = 0, lastPost = 0;
+                    int n;
+                    while ((n = await src.ReadAsync(buf, 0, buf.Length)) > 0)
+                    {
+                        await dst.WriteAsync(buf, 0, n);
+                        received += n;
+                        if (received - lastPost >= 2L * 1024 * 1024 || n < buf.Length)
+                        {
+                            lastPost = received;
+                            var speed = sw.Elapsed.TotalSeconds > 0.2 ? (long)(received / sw.Elapsed.TotalSeconds) : 0;
+                            var p = JsonSerializer.Serialize(new
+                            {
+                                type = "ort_progress", received, size, phase = "downloading", speed,
+                                file = zipName, index = zi + 1, total_files = item.zips.Length,
+                            });
+                            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(p)));
+                        }
+                    }
+                }
+
+                var ext = JsonSerializer.Serialize(new { type = "ort_progress", received = 0L, size = 0L, phase = "extracting", file = zipName, index = zi + 1, total_files = item.zips.Length });
+                Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(ext)));
+
+                // 解压：zip 内若只有单一顶层目录则剥一层，内容平铺进 <包根>/<arch>/
+                var extractTmp = Path.Combine(Paths.StudioRoot, ".tmp_extract_" + arch + "_" + zi);
+                if (Directory.Exists(extractTmp)) Directory.Delete(extractTmp, true);
+                ZipFile.ExtractToDirectory(tmpZip, extractTmp, true);
+                var roots = Directory.GetFileSystemEntries(extractTmp);
+                var srcDir = (roots.Length == 1 && Directory.Exists(roots[0])) ? roots[0] : extractTmp;
+                foreach (var f in Directory.GetFiles(srcDir, "*", SearchOption.AllDirectories))
+                {
+                    var rel = Path.GetRelativePath(srcDir, f);
+                    var to = Path.Combine(dstDir, rel);
+                    var toDir = Path.GetDirectoryName(to);
+                    if (!string.IsNullOrEmpty(toDir)) Directory.CreateDirectory(toDir);
+                    File.Copy(f, to, true);
+                }
+                Directory.Delete(extractTmp, true);
+                try { File.Delete(tmpZip); } catch { }
+                try { File.WriteAllText(marker, DateTime.Now.ToString("s")); } catch { }
+                Log.Write("运行时包已就位：" + arch + "/" + zipName);
+            }
+
+            // 刚下好的运行时包里，引擎不一定是最新的（补丁包才是真值），顺手补一下。
+            // 已在下载闸里 ⇒ 用不加闸的 Core 版本，否则自己把自己锁死。
+            await EnginePatchCoreAsync(arch, item.repo, item.rev);
+
+            var ok = JsonSerializer.Serialize(new { type = "ort_done", ok = true });
+            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(ok)));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("运行时补包下载失败(" + arch + "): " + ex.Message);
+            var fail = JsonSerializer.Serialize(new { type = "ort_done", ok = false, msg = ex.Message });
+            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(fail)));
+        }
+        finally
+        {
+            _dlGate.Release();
+        }
+    }
+
+    private async Task DownloadModelAsync(string repo, string rev, string dir, string[] files)
+    {
+        await _dlGate.WaitAsync();
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var baseUrl = "https://modelscope.cn/models/" + repo + "/resolve/" + rev + "/";
+            var total = files.Length;
+            for (var idx = 0; idx < files.Length; idx++)
+            {
+                var file = files[idx];
+                // 只转义路径段内的字符、保留 '/'（EscapeDataString 会把 '/' 变 %2F，虽然实测魔搭能解，但不赌）
+                var url = baseUrl + string.Join("/", file.Split('/').Select(Uri.EscapeDataString));
+                var dest = Path.Combine(dir, file);
+                if (File.Exists(dest)) { try { File.Delete(dest); } catch { } }
+                Directory.CreateDirectory(Path.GetDirectoryName(dest) ?? dir);  // 支持子目录（如 small/xxx.onnx）
+
+                // 403/429/5xx/网络抖动自动重试（10s/20s 退避），耗尽则带说人话的错误终止本组
+                HttpResponseMessage? resp = null;
+                string? httpErr = null;
+                for (int attempt = 1; attempt <= 3; attempt++)
+                {
+                    httpErr = null;
+                    try
+                    {
+                        resp = await _modelClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                        if (!resp.IsSuccessStatusCode)
+                        {
+                            httpErr = HumanHttp((int)resp.StatusCode);
+                            resp.Dispose(); resp = null;
+                            if (attempt < 3) { await Task.Delay(TimeSpan.FromSeconds(10 * attempt)); continue; }
+                            break;
+                        }
+                        break;
+                    }
+                    catch (Exception) when (attempt < 3)
+                    {
+                        httpErr = "网络波动，正在重试…";
+                        if (resp != null) { resp.Dispose(); resp = null; }
+                        await Task.Delay(TimeSpan.FromSeconds(10 * attempt));
+                    }
+                }
+                if (resp == null)
+                {
+                    var fail1 = JsonSerializer.Serialize(new { type = "model_done", repo, ok = false, msg = httpErr ?? "下载失败" });
+                    Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(fail1)));
+                    return;
+                }
+
+                using (resp)
+                {
+                    var size = resp.Content.Headers.ContentLength ?? 0L;
+                    await using var src = await resp.Content.ReadAsStreamAsync();
+                    await using var dst = File.Create(dest);
+                    var buf = new byte[1 << 16];
+                    long received = 0;
+                    long lastPost = 0;
+                    int n;
+                    while ((n = await src.ReadAsync(buf, 0, buf.Length)) > 0)
+                    {
+                        await dst.WriteAsync(buf, 0, n);
+                        received += n;
+                        if (received - lastPost >= 2L * 1024 * 1024 || n < buf.Length)
+                        {
+                            lastPost = received;
+                            var json = JsonSerializer.Serialize(new
+                            {
+                                type = "model_progress",
+                                repo,
+                                file,
+                                index = idx + 1,
+                                total_files = total,
+                                received,
+                                size,
+                                phase = "downloading",
+                            });
+                            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(json)));
+                        }
+                    }
+                    var done = JsonSerializer.Serialize(new
+                    {
+                        type = "model_progress",
+                        repo,
+                        file,
+                        index = idx + 1,
+                        total_files = total,
+                        received = size,
+                        size,
+                        phase = "done",
+                    });
+                    Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(done)));
+                }
+                // 新下的 .onnx 也钳一次（防以后又导出高 IR 版本）
+                if (file.EndsWith(".onnx", StringComparison.OrdinalIgnoreCase)) HostApi.ClampIr(dest);
+            }
+            var ok = JsonSerializer.Serialize(new { type = "model_done", repo, ok = true });
+            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(ok)));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("模型下载失败(" + repo + "): " + ex.Message);
+            var fail = JsonSerializer.Serialize(new { type = "model_done", repo, ok = false, msg = ex.Message });
+            Dispatcher.BeginInvoke(new Action(() => PostToWebRaw(fail)));
+        }
+        finally
+        {
+            _dlGate.Release();
+        }
     }
 
     // ---------------------------------------------------------------- dsh 桥
@@ -1190,6 +1728,15 @@ public partial class MainWindow : Window
                     var logLine = root.TryGetProperty("line", out var l) ? l.GetString() ?? "" : "";
                     Log.Write("[gen] " + logLine);
                     PostToWeb(new { type = "gen_log", line = logLine });
+                    break;
+                case "gen_progress":
+                    // 桥在"拉引擎"这种长静默里会先吭一声，别让界面看起来像死了
+                    var progText = root.TryGetProperty("text", out var pt) ? pt.GetString() ?? "" : "";
+                    if (progText.Length > 0)
+                    {
+                        Log.Write("[gen] 进度 " + progText);
+                        PostToWeb(new { type = "gen_progress", text = progText });
+                    }
                     break;
                 case "generated":
                     seenGenerated = true;
@@ -1832,6 +2379,31 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log.Write("PostToWeb(投递) 失败: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 页面点外链时用系统浏览器打开。**只放行魔搭**：页面内容来自本地文件，
+    /// 但白名单仍然收窄，免得哪天误把任意 URL 交给外壳去执行。
+    /// </summary>
+    private void OpenExternalLink(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps ||
+            !(uri.Host == "modelscope.cn" || uri.Host.EndsWith(".modelscope.cn")))
+        {
+            Log.Write("拒绝打开外链：" + (url.Length > 120 ? url[..120] : url));
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            Log.Write("打开外链：" + uri.AbsoluteUri);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("打开外链失败：" + ex.Message);
         }
     }
 

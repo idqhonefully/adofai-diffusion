@@ -12,9 +12,14 @@
 
 | 被排除的路径 | 是什么 | 从哪来 |
 | --- | --- | --- |
-| `audio-sep/**/*.onnx` | onset / BSR 推理权重（含 `onset_net.onnx`、`AdofaiOrt` 相关） | 自训 / 上游发行包 |
+| `audio-sep/**/*.onnx` | onset / BSR / MuScriptor 推理权重（含 `onset_net.onnx`、`AdofaiOrt` 相关） | 自训 / 上游发行包 |
+| `audio-sep/**/*.ckpt` | BS-RoFormer-SW 分离权重 | 上游发行包 |
+| `audio-sep/mus_onnx/**/weights/` | MuScriptor ONNX 版权重（**代码本身入库**，见下） | 由 `tools/export_muscriptor_onnx.py` 导出 |
 | `chartgen/**` 内的权重 / 语料 | chartgen 的模型与社区谱面语料 | 见 chartgen 上游仓库说明 |
 | `output/` | 生成本地产物（含成品谱面与原曲） | 本地产出 |
+
+> `audio-sep/mus_onnx/` 里的 **`.py` 是源码，正常入库**；只有权重（`.onnx` / `.safetensors`）
+> 被排除，需要时自己按 `tools/export_muscriptor_onnx.py` 导出。
 
 权重获取方式（本项目约定）：自训权重主源走 ModelScope（钉 `resolve` + commit rev，
 分片并发 + Range 下载）；CUDA / ONNX Runtime 走官方源。详见 `NOTICE` / `THIRD-PARTY.md`。
@@ -24,7 +29,9 @@
 | 路径 | 是什么 | 说明 |
 | --- | --- | --- |
 | `audio-sep/runtime/` | 嵌入式 Python（自包含解释器 + 依赖） | 体积大；发布时随便携包附带，仓库不含 |
+| `audio-sep/mus_env/` | 训练用 Python 环境（带 torch） | 主包不带，训练时按需下载 |
 | `audio-sep/ffmpeg/` | ffmpeg 二进制 | LGPL/GPL；随便携包附带或自行安装 |
+| `ort_extras/` | CUDA / cuDNN 运行时补包（cublasLt、cufft、MSVC 运行时） | 走 ModelScope 下载页，按显卡算力分 `cuda13` / `cuda118` 两档 |
 | `chartgen/` 内的 Electron / Chromium（若其便携包需要） | 桌面壳运行时 | 见 chartgen 上游 |
 
 ### 环境变量（不写死路径）

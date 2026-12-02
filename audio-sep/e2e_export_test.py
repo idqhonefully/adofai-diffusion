@@ -1,9 +1,11 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 import sys, os, json
-sys.path.insert(0, "<REPO>/chartgen")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_HERE, "..", "chartgen"))
 from sidecar.session import Session
 
-JSON = "<REPO>/audio-sep/test_mix_timestamps.json"
-OUT = "<REPO>/audio-sep/test_export"
+JSON = os.path.join(_HERE, "test_mix_timestamps.json")
+OUT = os.path.join(_HERE, "test_export")
 
 s = Session()
 r = s.load(JSON)

@@ -1,3 +1,4 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """osn1_stemjson.py — torch-free 移植 extract_timestamps.py（用户「我的程序」）
 
@@ -48,6 +49,55 @@ CONF_THRESHOLD = 0.2
 def _rms(w):
     w = np.asarray(w, dtype=np.float32)
     return 0.0 if w.size == 0 else float(np.sqrt(np.mean(w * w)))
+
+
+def _safe_load(path, sr=None, mono=True):
+    """读取音频；对「尾部坏帧」容错。
+
+    🔴🔴 2026-10-25 事故：libsndfile 解 MP3 是**一帧坏就整体抛** LibsndfileError
+    （消息只有 `Unspecified internal error.`，看不出是哪个文件哪一段）。实测某曲
+    4:22 / 11,568,131 帧，只有最后 1,027 帧（≈23ms）坏，却让整条「歌曲→谱面」
+    直接失败。这类歌曲在用户自己收的曲包里很常见（ID3 尾巴、尾帧被截）。
+    策略：**先走 librosa.load 原路 —— 正常文件逐位不变**；只有抛错才降级为
+    分块读，停在最后一个好块，并把缺的尾巴补静音到文件「声称的长度」
+    （长度不变 ⇒ 后续所有时间轴/hop 对齐不受影响，只是最后几十毫秒静音）。
+    """
+    try:
+        return librosa.load(path, sr=sr, mono=mono)
+    except Exception as exc:                     # noqa: BLE001 — libsndfile 错误类型不稳定
+        print("[stemjson] 读取报警：%s: %s → 改用容错分块读" % (type(exc).__name__, exc),
+              flush=True)
+
+    blocks, native_sr, total, ch = [], 0, 0, 1
+    # 块大小取 8 个 MPEG 帧（1152×8）而非 65536：一遇坏帧整块丢，块越大丢掉的好
+    # 数据越多（65536 会白丢约 0.77s，9216 只丢 ≤0.21s）。
+    _BLK = 1152 * 8
+    with sf.SoundFile(path) as f:
+        native_sr, total, ch = int(f.samplerate), int(f.frames), int(f.channels)
+        while True:
+            try:
+                blk = f.read(_BLK, dtype="float32", always_2d=True)
+            except Exception as exc:              # noqa: BLE001
+                got = sum(len(b) for b in blocks)
+                print("[stemjson] 容错读：解到 %d/%d 帧（%.2f%%）遇到坏帧，"
+                      "尾部按静音补齐：%s" % (got, total, got * 100.0 / max(1, total), exc),
+                      flush=True)
+                break
+            if len(blk) == 0:
+                break
+            blocks.append(blk)
+
+    y2d = (np.concatenate(blocks, axis=0) if blocks
+           else np.zeros((0, ch), dtype=np.float32))
+    if len(y2d) < total:                          # 补静音到声称长度（时间轴不缩水）
+        pad = np.zeros((total - len(y2d), y2d.shape[1] if len(y2d) else ch), dtype=np.float32)
+        y2d = np.concatenate([y2d, pad], axis=0)
+    y = y2d.mean(axis=1) if mono else y2d.T
+    out_sr = native_sr if sr is None else int(sr)
+    if out_sr != native_sr:
+        y = librosa.resample(np.asarray(y, dtype=np.float32),
+                             orig_sr=native_sr, target_sr=out_sr)
+    return np.asarray(y, dtype=np.float32), out_sr
 
 
 def _to22k(sig44):
@@ -197,7 +247,8 @@ def extract(audio_path, out_path=None, bpm_hint=None, include_piano=True,
     _STEM_NAMES = ["bass", "drums", "other", "vocals", "guitar", "piano"]
 
     # —— 载入原混音（@22050 单声道基准，便宜、不耗 GPU）——
-    y_full22, _ = librosa.load(audio_path, sr=SR, mono=True)       # (L,)
+    #   走 _safe_load：尾部坏帧的 MP3 直接 librosa.load 会整体抛错（见该函数注释）
+    y_full22, _ = _safe_load(audio_path, sr=SR, mono=True)         # (L,)
     y_full22 = y_full22.astype(np.float32)
 
     # —— ① BSR ONNX 分离 6 源（带缓存复用：若 out_dir/stems 已分离过则跳过 GPU）——
@@ -213,7 +264,7 @@ def extract(audio_path, out_path=None, bpm_hint=None, include_piano=True,
             stems44[_n] = _w.mean(axis=1).astype(np.float32)
         n_run = 0
     else:
-        y44, _ = librosa.load(audio_path, sr=44100, mono=False)        # (2, N44)
+        y44, _ = _safe_load(audio_path, sr=44100, mono=False)          # (2, N44)
         if y44.ndim == 1:
             y44 = np.stack([y44, y44], axis=0)
         if y44.shape[0] == 1:

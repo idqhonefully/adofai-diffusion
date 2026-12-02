@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.IO;
 
 namespace AdofaiStudio;
@@ -38,8 +39,36 @@ public static class Paths
     /// </summary>
     public static string PythonExe => Path.Combine(AudioSepDir, "runtime", "python.exe");
 
-    /// <summary>Adofai-Chart-Generator引擎 sidecar 端口（老壳 backend.PORT）。</summary>
-    public static int SidecarPort => EnvInt("CHARTGEN_PORT", 8765);
+    /// <summary>Adofai-Chart-Generator引擎 sidecar 端口（老壳 backend.PORT）。
+    /// 🔴 运行期可被改写：端口被别的程序占着时（现实案例：百度输入法 baidupinyin.exe 占 8765）
+    ///    会自动让路到别的端口（见 <see cref="PickAlternativePort"/>）。
+    ///    所有用它的地方都是**每次现读**（网关反代也是），所以改这里就全局生效。</summary>
+    public static int SidecarPort => _sidecarPort > 0 ? _sidecarPort : (_sidecarPort = EnvInt("CHARTGEN_PORT", 8765));
+
+    private static int _sidecarPort = -1;
+
+    public static void SetSidecarPort(int port) => _sidecarPort = port;
+
+    /// <summary>从 start 起找一个「没人监听、而且真能绑上」的端口。
+    /// 真绑一次是必须的：Windows 有保留端口段（Hyper-V/WinNAT 排除段），
+    /// netstat 看没人占，bind 照样 10013 失败。</summary>
+    public static int PickAlternativePort(int start, int span = 60)
+    {
+        for (var p = start; p <= start + span; p++)
+        {
+            if (p == GatewayPort) continue;                 // 别自己撞网关
+            try
+            {
+                if (Services.Gateway.FindListenerPid(p) is not null) continue;
+                var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, p);
+                listener.Start();
+                listener.Stop();
+                return p;
+            }
+            catch { /* 被占或被系统保留，换下一个 */ }
+        }
+        throw new InvalidOperationException($"找不到可用端口（{start}~{start + span} 全被占或保留）");
+    }
 
     /// <summary>同源网关端口（老壳 backend.GATEWAY_PORT）。</summary>
     public static int GatewayPort => EnvInt("STUDIO_GATEWAY_PORT", 8766);

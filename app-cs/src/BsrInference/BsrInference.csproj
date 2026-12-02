@@ -10,10 +10,22 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- 🔴 托管绑定版本必须与「目标运行时包里的那份」一致，否则程序集绑定失败：
+         2026-10-31 实测把按 1.30 编的引擎塞进 cuda118 包（内含 1.16 绑定）⇒
+         Could not load file or assembly 'Microsoft.ML.OnnxRuntime, Version=1.30.0.0'。
+         所以 cuda118 那套用 -p:OrtManagedVersion=1.16.3 单独编一份，见 tools/mini/README。 -->
+    <OrtManagedVersion Condition="'$(OrtManagedVersion)'==''">1.30.0</OrtManagedVersion>
+    <!-- 🔴 1.16.3 的 CUDA EP 不认 `use_tf32` 这个 provider option（1.17 才加）。
+         传了它 ⇒ 建会话直接抛 Unknown provider option: "use_tf32" ⇒ 整档退回 CPU。
+         cuda118 那套（给 10 系老卡）因此单独关掉这个键。 -->
+    <DefineConstants Condition="$(OrtManagedVersion.StartsWith('1.16'))">$(DefineConstants);ORT_CUDA_NO_TF32_KEY</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- ONNX 推理：C# 侧替代 Python 的 onnxruntime。CPU 包做 POC 等价性验证，
          生产换 Microsoft.ML.OnnxRuntime.Gpu 即可走 CUDA EP（与现管线同 VRAM 行为）。 -->
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.30.0" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OrtManagedVersion)" />
   </ItemGroup>
 
 </Project>

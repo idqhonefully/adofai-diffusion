@@ -1,8 +1,9 @@
+# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 import os, time, sys
 import requests
 
 URL = "https://hf-mirror.com/enerjazzer/BS-ROFO-SW-Fixed/resolve/main/BS-Rofo-SW-Fixed.ckpt"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "bsr.ckpt")
+OUT = r"D:\audio-sep\models\bsr.ckpt"
 TMP = OUT + ".part"
 
 def main():

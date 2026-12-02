@@ -22,9 +22,16 @@ __pycache__/
 # ===== 运行时（不进仓库）=====
 audio-sep/runtime/
 audio-sep/ffmpeg/
+audio-sep/mus_env/
 audio-sep/**/*.onnx
+audio-sep/**/*.ckpt
+audio-sep/mus_onnx/**/weights/
 chartgen/app.asar
 chartgen/samples/
+
+# ===== CUDA / ONNX Runtime 补包（二进制，走下载页）=====
+ort_extras/
+_ms_venv/
 
 # ===== 输出 / 产物 =====
 output/
@@ -32,6 +39,7 @@ gui/output/
 app-cs/out/
 app-cs/bin/
 app-cs/obj/
+app-cs/build/
 **/out_prev_backup/
 **/_versions/
 **/_archive/
@@ -42,6 +50,8 @@ gui_debug*
 __load_dump.json
 gui/__pycache__/
 **/__pycache__/
+*.bak
+*.bak-*
 
 # ===== 头像源（含真人照片，不进仓库）=====
 pict/

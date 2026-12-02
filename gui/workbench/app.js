@@ -23,6 +23,70 @@ const $ = (s) => document.querySelector(s);
 const el = (tag, cls) => { const d = document.createElement(tag); if (cls) d.className = cls; return d; };
 const BASE = (window.dsh && window.dsh.base) || ('http://127.0.0.1:' + (window.location.port || '8766'));
 
+// ══════════════════════════════════════════════════════════════════════════════
+// ★★ 2026-10-29 主人：「为什么预览会掉帧，很严重，但帧率写的是 240，实际 15 吧」
+// ------------------------------------------------------------------------------
+// **实测（CDP 探针，不是猜）**：播放预览时引擎把画面时间轴 `elapsedTime` 挂在
+// `AudioContext.currentTime` 上（它做一次 audio drift 同步后就把 `useAudioContextTime`
+// 切成 true）。而这个时钟在本机 WebView2 里**只在音频回调时才跳一次**：
+//   · 150 个 rAF tick 只有 16 个不同的 currentTime 值；步长中位 **40ms**、最大 **141ms**
+//   · 同一引擎实例实测：360 帧里 **324 帧画面完全没动**（步长中位 40ms）
+// ⇒ canvas 明明按 238fps 重绘（HUD 那个 240 是真的），但**时间每 40ms 才走一步**，
+//   看起来就是 15~25fps 的卡。
+//
+// **修法：把这个粗时钟补滑，而不是换掉它。**
+// 在 `currentTime` 的两次真实更新之间用 `performance.now()` 线性补齐（上限 60ms），
+// 真实值一到就对齐 ⇒ 画面每帧都动，而且**时间轴仍然锁在音频上**（引擎的 drift 同步、
+// 打拍音调度全部照旧，一个字没改）。
+// 实测（同一引擎 + 真音频）：960 帧 **960 个不同值、0 帧停滞**，步长中位 4.2ms（= rAF），
+// p99 14.6ms，与音乐偏差在 4 秒内稳定在 8~25ms（不累积）。
+//
+// 对比过但没选的方案：把 `useAudioContextTime` 钉成 false、纯用墙钟推进。画面同样顺，
+// 但本机实测**音频时钟比墙钟快 1.6%**（5s 内差 79ms，outputLatency 136ms）⇒ 一分钟能跑偏
+// 近 1 秒，踩点会越来越大。所以必须跟着音频走。
+//
+// 为什么打这个补丁：`vendor/adofai-player.js` 是黑盒复用（见文件头），而
+// `AudioContext` 是平台对象 —— 宿主侧包装它不影响引擎一个字节，也比改 9.7MB 的 bundle 稳。
+// 补丁必须在引擎 `getSharedAudioContext()` 首次调用**之前**生效 ⇒ 放在模块顶层执行。
+let audioClockPatched = false;
+(function smoothAudioClock() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const Base = window.BaseAudioContext || AC;
+    if (!AC || AC.__smooth) return;
+    const d = Object.getOwnPropertyDescriptor(Base.prototype, 'currentTime');
+    if (!d || !d.get) return;
+    const rawGet = d.get;
+    const CAP_MS = 60;                       // 8~60ms 都试过：40ms 台阶下 60 够用，再大就开始"提前"
+    const Wrapped = function (...a) {
+      const c = new AC(...a);
+      try {
+        let lastRaw = rawGet.call(c);
+        let lastPerf = performance.now();
+        Object.defineProperty(c, 'currentTime', {
+          configurable: true,
+          get() {
+            const raw = rawGet.call(c);
+            const now = performance.now();
+            if (raw !== lastRaw) { lastRaw = raw; lastPerf = now; }
+            if (c.state !== 'running') return raw;      // 没在跑就别插值（暂停时不能自己走）
+            const extra = (now - lastPerf) / 1e3;
+            return lastRaw + Math.min(Math.max(extra, 0), CAP_MS / 1e3);
+          },
+        });
+      } catch (_e) {}
+      return c;
+    };
+    Wrapped.prototype = AC.prototype;
+    try { Object.setPrototypeOf(Wrapped, AC); } catch (_e) {}
+    Wrapped.__smooth = true;
+    window.AudioContext = Wrapped;
+    window.webkitAudioContext = Wrapped;
+    audioClockPatched = true;
+  } catch (_e) { audioClockPatched = false; }
+})();
+
+
 async function req(path, opts = {}) {
   const r = await fetch(BASE + path, opts);
   let j = null;
@@ -1364,6 +1428,7 @@ async function ensurePreview() {
       new Promise((_, rej) => setTimeout(() => rej(new Error('预览引擎 45s 未响应（环境缺少可用的 WebGL/GPU 合成面）')), CW)),
     ]);
     killHitErrorMeter(preview);
+    if (!audioClockPatched) forceWallClock(preview);   // 兜底：时钟补滑没装上时退到墙钟
     previewKey = key; previewStarted = false; previewPaused = false;
     // ★ 重施音量：引擎的 loadMusic() 会按谱面 settings.volume 覆盖一次 music.volume，
     //   不压回去的话「重建预览 / 换音源」之后滑块位置和实际音量就对不上了。
@@ -1405,6 +1470,40 @@ function killHitErrorMeter(pv) {
       if (c.style && c.style.zIndex === '9998') c.style.display = 'none';
     }
   } catch (_e) {}
+}
+// ★ 预览时钟的**兜底**（正路见文件顶部 `smoothAudioClock`：把音频时钟补滑）。
+//   只有补滑没装上（拿不到 `currentTime` 的 getter、或 `AudioContext` 被别的东西换掉）
+//   时才用这条：把实例上的 `useAudioContextTime` 钉成恒 false，改由墙钟推进。
+//   实测同样能消掉 324/360 帧不动的问题（359 帧 359 个不同值、0 停滞、步长 4.2ms），
+//   但本机音频时钟比墙钟快 1.6% ⇒ 长播会慢慢跑偏，所以只当兜底，不当主路。
+//   交接时机：等引擎用它自己的音频时钟把头对齐（`audioDriftSynced`）后再平移 startTime，
+//   画面不跳。为什么改宿主不改引擎：`vendor/adofai-player.js` 是黑盒复用（见文件头），
+//   覆盖一个字段是既有做法的延续（对照 `killHitErrorMeter`）。
+function forceWallClock(pv) {
+  const p = pv && pv.player;
+  if (!p || p.__wallClock) return;
+  const hasAudio = !!(p.music && p.music.hasAudio);
+  const swap = () => {
+    if (p.__wallClock) return true;
+    // 有音乐 ⇒ 等那一次音频对齐；没音乐 ⇒ 没什么可对的，立刻换；
+    // 播了 3 秒还没对齐（音乐压根没起来）⇒ 也换，别让画面干等。
+    const ready = !hasAudio || p.audioDriftSynced || p.elapsedTime > 3000;
+    if (!ready) return false;
+    try {
+      p.startTime = performance.now() - p.elapsedTime;      // 无跳变平移
+      Object.defineProperty(p, 'useAudioContextTime', {
+        configurable: true,
+        get() { return false; },
+        set() { /* 引擎想切回音频时钟：忽略（原因见上面那段实测） */ },
+      });
+      p.__wallClock = true;
+    } catch (_e) {}
+    return true;
+  };
+  if (swap()) return;
+  const timer = setInterval(() => {
+    if (!preview || preview.player !== p || swap()) clearInterval(timer);
+  }, 60);
 }
 // 提示条上的「重试」：清掉阻断标记再跑一次
 function retryPreview() { previewBlocked = false; ensurePreview(); }

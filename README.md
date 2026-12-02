@@ -6,6 +6,8 @@
 - 桌面壳：**C# / .NET 10 + WPF + WebView2**，承载前端并拉起 Python 管线；
 - 前端 / 工作台：**Web**（HTML + JS），负责导入、试听、预览、编辑；
 - 音频管线：**Python** —— 音源分离（BS-Roformer）→ onset 检测（ONNX）→ 谱面生成；
+- 转谱：**音频 → MIDI**（MuScriptor，ONNX 推理，不需要 torch），转出的 MIDI 可直接喂给谱面生成；
+- 推理引擎：**`AdofaiOrt`**（C# 独立进程，torch-free），Python 侧经 stdout 协议调用；
 - `chartgen/`：**联合开发的 fork**（LINIX099/adofai-chart-generator，MIT），提供 sidecar 与核心算法。
 
 **版本** 见 `VERSION` · `CHANGELOG.md`。
@@ -27,9 +29,15 @@ gui/                   Web 前端 + Python 后端
   studio-skin/         皮肤（C# 不 serve，仅供对照）
   tools/               探针 / 验收 / 头像生成脚本
 app-cs/                C# / .NET 桌面壳（WPF + WebView2）
-  src/                 源码（含 Paths.cs 工程根定位）
+  src/AdofaiStudio.App/       壳本体（含 Paths.cs 工程根定位、Services/ 桥接与 sidecar 管理）
+  src/AdofaiOrt/              推理引擎（独立 exe，torch-free 的 ONNX Runtime 宿主）
+  src/BsrInference/           分离 / 采点 / 转谱三个会话封装（含显存常驻 cache）
   Directory.Build.props / nuget.config / 启动-C#壳.bat   构建配置
-audio-sep/             Python 音频分离 / 推理源码（仅顶层 .py 入库）
+audio-sep/             Python 音频分离 / 推理源码
+  *.py                 管线主体（osn1_pipeline / ort_cli_shim / mus_ort_cli / bsr_sep_cli …）
+  training/            采点模型训练（数据定位 / 数据集 / 时序 / 谱面表示）
+  tools/               权重导出与恢复工具
+  mus_onnx/            MuScriptor 的 ONNX 版模型代码（mel / tokenizer / transcribe）
 chartgen/              联合开发的 fork（LINIX099/adofai-chart-generator，MIT）
   LICENSE / THIRD-PARTY.md / VERSION   其自身许可与说明（保留）
 ```

@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 /**
  * 全曲预览条（横向可滑动）：把整首歌铺成一条时间轴。
  *

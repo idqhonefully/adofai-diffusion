@@ -41,6 +41,66 @@ LANEMODE_LABELS = ("按音高分位", "按音高线性", "左右交替")
 CLOSED_LABELS = ("更不倾向", "不干预（默认）", "更倾向")
 CLOSED_VALUES = (-1, 0, 1)
 
+#: ★★ 变速档（SetSpeed）控制（用户 2026-10-25：「setspeed 太多了，能不能加一个
+#:   限制/禁用的下拉」）。
+#:
+#:   **为什么只有「默认 / 禁用」两档**（实测结论，别改成三档四档骗人）：
+#:   谱面里的 SetSpeed 数量 = 逐格 bpm 的变化次数（`Chart.set_speed_floors`），
+#:   而每格 bpm = base_bpm / k，k 由该格的 interval 决定。interval 不等长 ⇒
+#:   k 必然要变 ⇒ 想少就只能「全曲同一个 k」，那时长格靠小角度 + Twirl 消耗时间。
+#:   拿三种节奏型（中速混合 / 八分密集 / 稀疏长音）实测：
+#:     · 只留 `speed_tiers=(1,)`：59 / 30 / 0 —— **不降反升**！因为长格拿不到
+#:       需要的档，引擎自己 fallback 挑档，照样变 bpm（老 `allow_set_speed=False`
+#:       走的就是这条，文案说「绝对匀速」其实做不到）。
+#:     · 降 `speed_tiers` 档位（1/2~2 之类）：59，同样更多。
+#:     · 调 `speed_min_run` / `slow_speed_penalty` / `speed_penalty`：在 42~69 之间
+#:       **非单调乱跳**，没有可用旋钮。
+#:     · 提 `speed_switch_penalty`（换一次档的代价，默认 3.0）：8 以下乱跳，
+#:       **≥12 时三种节奏型全部归零**（12/20/30 结果一致，饱和）。
+#:   ⇒ 所以「禁用」只能靠 `speed_switch_penalty=30` + **保留全档 tiers**，
+#:     没有诚实的中间档；要「少一点但不要零」需另做后处理（未实现）。
+#:
+#: 🔴🔴 2026-10-25 追加**重大限制**（在上面那批「节奏型」样本之外，真机实测）：
+#:   上面 51→1 / 31→1 / 1→0 是在**节奏型样本**上量的，那里 `k` 有自由度。
+#:   **真实曲子的密集段没有这个自由度**：逐格时长 = (travel/180)×(60000/(bpm·k))，
+#:   要走直线就得 travel=180 ⇒ 该格时长必须正好是一拍；音头间隔不是一拍时，
+#:   只能靠**换 k** 去凑 ⇒ 这些 SetSpeed 是**被时序卡死的**，换档代价再大也压不掉。
+#:
+#: 🔴🔴🔴 2026-10-25 **第二版：找到"完全没效果"的真凶了**。
+#:   工作台跑的是 **直拟合**（`fit_mode=direct` → `fitdirect.pick_tiers_dp`），
+#:   而那里**故意**把换档代价写死传 `None`（为了让「直线优先」控取舍）⇒
+#:   这一个下拉的**唯一抓手被彻底忽略**，选「禁用」实测 **72 → 72 逐位一致**。
+#:   修法：`pick_tiers_dp` 里「只有显式抬到 ≥12（`_SWITCH_PEN_EXPLICIT`）才交给 DP 用它」，
+#:   默认档（3.0）仍旧传 `None` ⇒ 老行为逐字节不变。
+#:   修完真机（曲 `Timeline` 584 onset / 585 层 / 360bpm，直拟合）：
+#:       换档代价 3.0 → SetSpeed **72** · 直线率 **88%**
+#:       换档代价 12  → SetSpeed  ≈45 · 直线率 ≈70%（中间档，见下）
+#:       换档代价 30  → SetSpeed **30** · 直线率 **45%**（真机实测）
+#:   ⚠ **代价很实在**：SetSpeed 砍 58% 的同时直线率 88%→45%（一半直线没了）。
+#:   所以文案必须把这个取舍写死，不能只说「能少 SetSpeed」。
+#:   顺带纠正上一批的错误结论（「更直 = 更多 SetSpeed」只在**不接**这个下拉时成立）：
+#:   同曲对照 直线优先=多 ⇒ 93% 直线 / 97 个 SetSpeed，=少/平衡 ⇒ 72 个 —— 那条仍然对，
+#:   但它调的是 `straight_weight`；现在这个下拉直接在 `_dp_tiers` 上加换档代价，优先级更高。
+#:
+#: 三档的来历：修好接线后 3.0 / 12.0 / 30.0 是**单调**的（各自真机/离线都量过），
+#:   12 落在「降幅明显但还没把直线烧光」的位置 ⇒ 作为「少一点」中间档。
+#:
+#: 🔴🔴🔴 2026-10-29 **第三版：禁用改成「真·全谱单档」**（用户：「禁用以后还是会有
+#:   setspeed，就个别那几个」）。抬代价到 30 只能压到「块边界」，压不到 0：
+#:   DP 只在 `_tier_options` 给的**合法候选**里挑档，而「上一档」在某些格上压根不在
+#:   候选里（`travel = 180·r/k` 超 358° 硬上限 / 掉到 2° 以下）⇒ 被迫换档。
+#:   典型：`r ≈ 2` 配 `k=1` 正好 360°（出界）⇒ 只能换 `k=2`，然后 `r ≈ 0.5` 那格为了
+#:   省 switch 又留在 2 档 ⇒ 「1↔2 来回跳」。实测残留：`Timeline` 18 处 / `MM2` 45 处。
+#:   ⇒ 禁用档现在在 `core/fitdirect.py::_one_tier` 里**把 k 钉成 1.0**（出生层也是 1.0，
+#:   所以连开头那个「1x→kx」都不会有）。四曲实测 SetSpeed 全部归零、`err_max` 0.0000ms，
+#:   发卡弯反而更少（Timeline 45→4、MM2 472→465），代价是层数略增（拆层）。
+SETSPEED_LABELS = ("默认（跟着音乐变速）", "少一点（约减一半）", "禁用（全谱不换档）")
+#: 与 `SETSPEED_LABELS` 一一对应的换档代价。3.0 = `SolveParams` 默认（= 老口径）。
+SETSPEED_PENALTIES = (3.0, 12.0, 30.0)
+#: 兼容旧引用：老代码里「开/关」两个常量还留着别名。
+SETSPEED_SWITCH_PENALTY_ON = SETSPEED_PENALTIES[0]
+SETSPEED_SWITCH_PENALTY_OFF = SETSPEED_PENALTIES[-1]
+
 
 def _f(key, group, label, type_, *, default, target="", scope="solve",
        min=None, max=None, step=None, suffix="", options=None,
@@ -192,9 +252,30 @@ FIELDS: list[dict] = [
        target="SolveParams.straight_weight",
        options=_opts(STRAIGHT_LABELS, (0, 1, 2)),
        help="「一条直线值多少个 SetSpeed 事件」λ：少=3.0 / 平衡=1.5 / 多=0.7"),
-    _f("allow_set_speed", "solve", "允许减速档（蜗牛）", "check",
-       default=_SV.allow_set_speed, target="SolveParams.allow_set_speed",
-       help="关掉则行星绝对匀速、长音被夹断（speed_tiers 只留 1）"),
+    # ★★ 用户 2026-10-25：「能不能给工作台加一个 setspeed 限制或者说禁用 setspeed
+    #   的下拉选框，因为它的 setspeed 太多了」。
+    #   现在**三档**（默认 / 少一点 / 禁用），理由与实测数见上面 SETSPEED_LABELS 注释。
+    #   老的 `allow_set_speed` 复选框**已删除**（会偷偷覆盖下拉，一个开关一个含义）。
+    # ★ 2026-10-25 补：主人第一轮**没找到**这个下拉 —— 原标签只写「变速（SetSpeed）」，
+    #   不带「嫌多/减少/关闭」任何字眼，扫面板扫不到。标签改成自问自答式。
+    #   ★ 第二轮主人又说「能不能直接写进界面而不是悬浮层」：所以这里**不给 help**
+    #   （`help` 只会变成 `title` = 鼠标悬停才弹的气泡），解释全部放进下面那条常显 info。
+    _f("setspeed_mode", "solve", "SetSpeed 变速（嫌多就往下选）", "combo", default=0,
+       options=_opts(SETSPEED_LABELS, (0, 1, 2))),
+    # ★ 2026-10-25：原来的「允许减速档（蜗牛）」复选框**删掉** ——
+    #   它和这个下拉是同一个开关的两套皮，而且会**偷偷覆盖**下拉
+    #   （勾着下拉选「少一点」、手一抖取消勾选 ⇒ 直接变最狠的 30），
+    #   界面上看不出是谁在起作用。现在只剩这一个下拉，一个开关一个含义。
+    _f("setspeed_help", "solve", "怎么选", "info",
+       default="换档越少，SetSpeed 越少，但「直线也越少」—— 这是同一个取舍的两头，"
+               "没法只拿好处。\n"
+               "实测同一首 585 层的曲子：默认 58 个换档 / 直线 86% · "
+               "禁用 0 个 / 直线 63%。\n"
+               "「禁用」是真的零：全谱只用一个速度档，一个 SetSpeed 都不会有。"
+               "代价在形状上：两拍以上的长格必须拆成整圈 360° 或半圈 180° 的砖，"
+               "背后没有音的砖会多出来（这首 65 块），十六分音会变成小角度拐弯。\n"
+               "时刻不受影响：每块砖落到音头上的时间误差实测 0.00ms。",
+       scope="ui", schedule=False),
     _f("twirl_index", "solve", "Twirl 策略", "combo", default=0,
        target="SolveParams.twirl_mode",
        options=_opts(TWIRL_LABELS, (0, 1, 2, 3)),

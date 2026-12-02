@@ -1,3 +1,4 @@
+// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -16,6 +17,18 @@ public static class Sidecar
 {
     private static Process? _proc;
     private static readonly object _sync = new();
+
+    // 🔴 2026-11-26：原来起 sidecar 是不接管道的（stdout/stderr 直接丢），
+    //    一旦它起不来（缺依赖 / 端口被占 / 端口被 WinNAT 保留 / 杀软拦 python.exe），
+    //    现场一个字节都留不下，界面只剩一句「启动超时」，等于把死因扔进黑洞。
+    //    现在：一次启动 = app-cs\logs\sidecar_<时间>_p<pid>.log，抬头写全环境，
+    //    失败时把日志尾巴直接拼进错误信息。
+    private static StreamWriter? _log;
+    private static string _logPath = "";
+    private static readonly System.Collections.Generic.Queue<string> _tail = new();
+
+    /// <summary>sidecar 自己的诊断日志（和 app.log 分开放，别混在一起）。</summary>
+    public static string LogPath => _logPath;
 
     /// <summary>
     /// 🔴 2026-10-04 运行时融合：chartgen 不再自带 Python，改用 audio-sep 的那一份
@@ -79,10 +92,15 @@ public static class Sidecar
     }
 
     /// <summary>启动并等就绪。幂等：自己起的且仍健康就直接返回。</summary>
-    public static bool Start(int timeoutSeconds = 120)
+    public static bool Start(int timeoutSeconds = 180)
     {
         lock (_sync)
         {
+            // 🔴 端口被别的程序占着（现实案例：百度输入法 baidupinyin.exe 就占 8765）
+            //    ⇒ 直接让路换端口：不跟输入法抢，也别要求用户去关输入法。
+            //    自家的僵尸进程不在这儿处理，交给下面那段（会清掉重起）。
+            ResolvePortConflict();
+
             if (_proc is null && IsHealthy())
             {
                 // 端口被别人占了（上次会话残留）：那种进程没带 TMP 重定向，
@@ -103,18 +121,62 @@ public static class Sidecar
                 _proc = null;
             }
 
+            // 🔴 端口上已经有监听者、但健康检查打不通 —— 这是个陷阱：
+            //    Windows 的 SO_REUSEADDR 允许"抢绑"同一端口，新起的引擎能绑成功，
+            //    可那个僵死的老进程照样抢走着进来的连接 ⇒ /api/health 永远打不通，
+            //    现场就是白等满超时（2026-11-26 群友截图正是这个观感）。
+            //    先给三次机会（机器忙时偶尔慢半拍），再分辨是谁：自家的清掉、别人的说清。
+            var holder = Gateway.FindListenerPid(Paths.SidecarPort);
+            if (holder is not null)
+            {
+                var alive = false;
+                for (var i = 0; i < 3 && !alive; i++)
+                {
+                    Thread.Sleep(1000);
+                    alive = IsHealthy();
+                }
+                if (alive)
+                {
+                    Log.Write("✓ sidecar 已就绪（刚才只是慢半拍）");
+                    return true;
+                }
+                holder = Gateway.FindListenerPid(Paths.SidecarPort);
+                if (holder is not null)
+                {
+                    var nm = Gateway.ProcessNameOf(holder.Value);
+                    var mine = nm.StartsWith("python", StringComparison.OrdinalIgnoreCase)
+                               || nm.StartsWith("AdofaiStudio", StringComparison.OrdinalIgnoreCase);
+                    if (mine)
+                    {
+                        Log.Write($"端口 {Paths.SidecarPort} 上是僵死的 {nm}(pid={holder})，清掉后重起");
+                        Gateway.KillPid(holder.Value);
+                        Thread.Sleep(1000);
+                    }
+                    else
+                    {
+                        // 极端情况（上面 ResolvePortConflict 之后又被抢）：还是让路，别逼用户去关别人的程序
+                        var np = Paths.PickAlternativePort(Paths.SidecarPort + 1);
+                        Log.Write($"端口 {Paths.SidecarPort} 被别的程序占着（{nm} pid={holder}）—— 自动改用到 {np}");
+                        Paths.SetSidecarPort(np);
+                    }
+                }
+            }
+
             if (!File.Exists(PythonExe))
                 throw new FileNotFoundException("找不到 Python 运行时（audio-sep/runtime）: " + PythonExe);
 
             Directory.CreateDirectory(TmpDir);
+            OpenLog();
 
             var psi = new ProcessStartInfo(PythonExe)
             {
                 WorkingDirectory = Paths.ChartgenDir,
                 UseShellExecute = false,
                 CreateNoWindow = true,                             // 别弹控制台黑框
-                RedirectStandardOutput = false,
-                RedirectStandardError = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = new System.Text.UTF8Encoding(false),
+                StandardErrorEncoding = new System.Text.UTF8Encoding(false),
             };
             psi.ArgumentList.Add("-m");
             psi.ArgumentList.Add("sidecar.server");
@@ -130,24 +192,137 @@ public static class Sidecar
             env["TMP"] = TmpDir;
             env["TEMP"] = TmpDir;
             env["TMPDIR"] = TmpDir;
+            // 🔴 输出钉 UTF-8：中文 Windows 上被重定向的 stdout 会退回 cp936，
+            //    引擎打印一个 cp936 编不出的字符（✓ / ⚠）就当场 UnicodeEncodeError 自杀。
+            env["PYTHONUTF8"] = "1";
+            env["PYTHONIOENCODING"] = "utf-8";
+
+            WriteBanner(psi, env);
 
             _proc = Process.Start(psi);
-            Log.Write($"sidecar 已拉起 pid={_proc?.Id}（TMP={TmpDir}）");
+            WriteLog($"[主程序] 已拉起 pid={_proc?.Id}");
+            Log.Write($"sidecar 已拉起 pid={_proc?.Id}（TMP={TmpDir}，日志 {_logPath}）");
+            HookOutput(_proc!);
 
-            var deadline = DateTime.UtcNow.AddSeconds(timeoutSeconds);
+            var started = DateTime.UtcNow;
+            var deadline = started.AddSeconds(timeoutSeconds);
             while (DateTime.UtcNow < deadline)
             {
                 if (IsHealthy())
                 {
+                    WriteLog($"[主程序] {DateTime.Now:HH:mm:ss} 就绪，用时 {(DateTime.UtcNow - started).TotalSeconds:F1}s");
                     Log.Write("✓ sidecar 就绪");
                     return true;
                 }
                 if (_proc is { HasExited: true })
-                    throw new InvalidOperationException($"sidecar 启动即退出（exit={_proc.ExitCode}）");
+                {
+                    var rc = "?";
+                    try { rc = _proc.ExitCode.ToString(); } catch { /* 忽略 */ }
+                    WriteLog($"[主程序] 进程已退出 rc={rc}");
+                    var tail = TailText();
+                    CloseLog();
+                    throw new InvalidOperationException(
+                        $"sidecar 刚启动就退出（exit={rc}）"
+                        + (tail.Length > 0 ? "：" + tail : "，且没有任何输出")
+                        + $" ｜ 完整日志：{_logPath}");
+                }
                 Thread.Sleep(500);
             }
-            throw new TimeoutException($"sidecar 启动超时（{timeoutSeconds}s 内未就绪）");
+            WriteLog($"[主程序] 超时 {timeoutSeconds}s（存活={_proc is { HasExited: false }}）");
+            var tailText = TailText();
+            CloseLog();
+            throw new TimeoutException(
+                $"sidecar 启动超时（{timeoutSeconds}s 内未就绪）"
+                + (tailText.Length > 0 ? "：" + tailText : "，且没有任何输出")
+                + $" ｜ 完整日志：{_logPath}");
         }
+    }
+
+    /// <summary>端口被「别人的程序」占着 ⇒ 自动改用一个可用端口。
+    /// 自家（python / 本程序）的占用不在这里处理 —— 那是残留僵尸，下面会清掉重起。</summary>
+    private static void ResolvePortConflict()
+    {
+        var holder = Gateway.FindListenerPid(Paths.SidecarPort);
+        if (holder is null) return;
+        var nm = Gateway.ProcessNameOf(holder.Value);
+        if (nm.StartsWith("python", StringComparison.OrdinalIgnoreCase)
+            || nm.StartsWith("AdofaiStudio", StringComparison.OrdinalIgnoreCase))
+            return;
+        var np = Paths.PickAlternativePort(Paths.SidecarPort + 1);
+        Log.Write($"端口 {Paths.SidecarPort} 被别的程序占着（{nm} pid={holder}）—— 自动改用到 {np}");
+        Paths.SetSidecarPort(np);
+    }
+
+    /// <summary>把子进程的 stdout/stderr 收进日志文件，并留最后几行当"死因"。</summary>
+    private static void HookOutput(Process p)
+    {
+        p.OutputDataReceived += (_, e) => WriteLog(e.Data);
+        p.ErrorDataReceived += (_, e) => WriteLog(e.Data);
+        try
+        {
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+        }
+        catch { /* 进程已经退了就收不到，不影响报错 */ }
+    }
+
+    private static void OpenLog()
+    {
+        try
+        {
+            Directory.CreateDirectory(Log.Dir);
+            _logPath = Path.Combine(Log.Dir, $"sidecar_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+            _log = new StreamWriter(
+                new FileStream(_logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite),
+                new System.Text.UTF8Encoding(false)) { AutoFlush = true };
+        }
+        catch { _log = null; }
+    }
+
+    /// <summary>抬头：下次只看这十行就知道是哪套解释器、哪个端口、谁占着。</summary>
+    private static void WriteBanner(ProcessStartInfo psi, IDictionary<string, string?> env)
+    {
+        long pySize = -1;
+        try { pySize = new FileInfo(PythonExe).Length; } catch { /* 忽略 */ }
+        var listeners = Paths.SidecarPort.ToString();
+        WriteLog("=== ADOFAI Studio · 谱面引擎(sidecar) 启动 ===");
+        WriteLog($"time    : {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        WriteLog($"engine  : {PythonExe} | {pySize} B");
+        WriteLog($"chartgen: {Paths.ChartgenDir}");
+        WriteLog($"port    : {listeners}");
+        WriteLog($"tmp     : {TmpDir}");
+        WriteLog($"cwd     : {psi.WorkingDirectory}");
+        WriteLog("argv    : " + string.Join(" ", psi.ArgumentList));
+        WriteLog("PYTHONPATH: " + (env.TryGetValue("PYTHONPATH", out var pp) ? pp : ""));
+        WriteLog("--- 以下为引擎自身 stdout/stderr ---");
+    }
+
+    private static void WriteLog(string? line)
+    {
+        if (string.IsNullOrEmpty(line)) return;
+        // ANSI 色码一律剥掉（引擎偶尔会带）
+        var clean = System.Text.RegularExpressions.Regex.Replace(line, "\x1b\\[[0-9;]*m", "");
+        lock (_tail)
+        {
+            _tail.Enqueue(clean);
+            while (_tail.Count > 20) _tail.Dequeue();
+        }
+        try { _log?.WriteLine(clean); } catch { /* 忽略 */ }
+    }
+
+    private static string TailText()
+    {
+        lock (_tail)
+        {
+            var txt = string.Join(" ｜ ", _tail);
+            return txt.Length > 1200 ? txt[^1200..] : txt;
+        }
+    }
+
+    private static void CloseLog()
+    {
+        try { _log?.Flush(); _log?.Dispose(); } catch { /* 忽略 */ }
+        _log = null;
     }
 
     /// <summary>后台起（不阻塞 UI 线程）；失败只记日志，不弹窗。</summary>
@@ -169,6 +344,7 @@ public static class Sidecar
             if (_proc is null) return;
             try { _proc.Kill(); } catch { /* 忽略 */ }
             _proc = null;
+            CloseLog();
             Log.Write("sidecar 已停止");
         }
     }

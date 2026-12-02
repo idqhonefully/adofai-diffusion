@@ -190,6 +190,15 @@ def main():
     # sidecar 已健康（通常是 C# 托管）→ 跳过 start()，否则会误杀 C# 进程
     ensure = not (args.port and backend.is_healthy())
 
+    # 要自己拉引擎就先把话说在前面：引擎冷启动要加载一堆依赖，几十秒没动静是正常的，
+    # 但界面上不能一声不响 —— 否则用户以为卡死，等满超时只看到一句"未就绪"。
+    if ensure:
+        try:
+            emit({"type": "gen_log",
+                  "line": "正在启动谱面引擎（首次启动要加载依赖，可能需要几十秒）"})
+        except Exception:
+            pass
+
     try:
         rebuild_r, info, st = backend.generate(
             args.audio, args.size, state=state, work_dir=args.workdir,

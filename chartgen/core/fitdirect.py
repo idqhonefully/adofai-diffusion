@@ -43,8 +43,42 @@ MODE = "direct"
 
 #: 一层最多转多少度（游戏硬上限 358°，工程上留余量 ⇒ 用 SOFT 上限分格）
 _SPLIT_MAX = 340.0
+#: ★★ 2026-10-29：「禁用 SetSpeed」档**单独**用 360° 上限（主人拍板）。
+#:   为什么只给这一档：默认档 / 最优化那条路的取档 DP 都拿 `TRAVEL_SOFT_MAX=340`
+#:   当软上界、`358` 当硬上界，动它们会连带改掉默认档的形状（主人要求「踩点不动、
+#:   默认档不许变」）。这里只动**拆层判据**，而且只在 `off_mode` 下生效。
+#:   效果（真链路：去噪 → 拟合 → 落 .adofai → 第三方 parser 反解，音头偏差仍 0.00ms）：
+#:     · 两拍的长格 = `360°` **一整块**（人类谱里很常见的整圈），不再拆成 210+150；
+#:     · 多出来的（背后没有音的）砖：`Timeline` 111 → **52**、`Underground` 25 → **8**；
+#:     · 仍然 0 个 SetSpeed，两棵树逐位一致。
+_SPLIT_MAX_OFF = 360.0
 #: 「保持上一档」的 travel 容许区间（超出就重新挑档）
 _KEEP = (TRAVEL_SOFT_MIN, TRAVEL_SOFT_MAX)
+
+#: ★ 暂停格 Pause 的最短拍数门槛。
+#:   `None` = 用 `PAUSE_MIN_BEATS`（0.25 拍）；给数值 = 强制用该门槛（调参/对照用）。
+#:   2026-10-28 起暂停格**不再换档**（用户：「放暂停就只是暂停」），此门槛只决定
+#:   「这点余量够不够算一次等待」，不再影响档位。
+_PAUSE_PB_MIN_BEATS: float | None = None
+
+#: ★ 换档代价「显式抬高」的门槛：`SolveParams.speed_switch_penalty` 默认 3.0；
+#:   界面「SetSpeed 变速 = 禁用」送 30.0。老口径是**故意忽略**这个字段
+#:   （见 `pick_tiers_dp` 注释），所以 ≥ 这个值才认为用户真的要求「少换档」，
+#:   把它交给 DP；低于它一律传 `None` ⇒ 老行为逐字节不变。
+#:   12 的来历：`schema.py` 里那组实测（12/20/30 已饱和）取的下界。
+_SWITCH_PEN_EXPLICIT = 12.0
+
+#: ★★ 换档代价到这个值 = 界面「SetSpeed 变速 = 禁用」那一档
+#:   （`sidecar/schema.py::SETSPEED_PENALTIES[-1]`）⇒ **硬约束：全谱只用一个档**。
+#:   为什么光抬代价不够（2026-10-29 用户：「禁用以后还是会有 setspeed」）：
+#:   DP 只能在 `_tier_options(r, …)` 给出的**合法候选**里挑档，而「上一档」在某些格
+#:   上根本不在候选里 —— `travel = 180·r/k` 超过 358°（硬上限）或掉到 2° 以下时被剔掉。
+#:   `r ≈ 2` 的格配 `k=1` 正好 360° ⇒ 候选里只剩 `k≥2`，于是 DP 无论多贵都得换档；
+#:   换过去以后 `r ≈ 0.5` 那格又为了省 switch 留在新档，形成「1↔2 来回跳」的块边界。
+#:   实测（Timeline 584 onset / MM2 4585 onset）：pen=30 仍残留 18 / 45 处，全是这种格。
+#:   ⇒ 禁用档改成**单档**：挑一个能让最多层走直线的 k，全谱钉死（超 340° 的格照旧拆层，
+#:   时长仍然逐点精确 —— 拆层不改时长，只改角度）。
+_SETSPEED_OFF_PEN = 30.0
 
 # ================================================================ 15° 阶梯
 # 用户 2026-10：「加一个**使用激进的拟合策略**，其效果为：拟合的时候**最小角度为 15°**，
@@ -247,6 +281,65 @@ class FitReport:
         return s
 
 
+#: ★ 单档拆层时的「避直偏移」（度）。用户 2026-10-29：「怎么给我走成直线了，你搞我呢」。
+#:   背景：禁用 SetSpeed ⇒ 全谱 `k=1` ⇒ 一格两拍的格 `travel=360°`（超 358° 硬上限）
+#:   必须拆成两块；按整数个 180° 拆就是 `180+180` = **两块直线**，四拍 ⇒ 四块直线。
+#:   真链路实测（Timeline，去噪后 584 点）：默认档 180° 砖占 87.6%、最长直段 192；
+#:   按 180° 拆的禁用档 = 89.7% / 最长直段 **286** ⇒ 看起来就是一条直线跑道。
+#:   修法：拆出来的块交替 `±_SPREAD_DEG`（180→210/150），总角度不变 ⇒ **时长逐点精确**，
+#:   砖数也不变，只是路会左右摆出形状。偏移取 30°（两个 15° 阶梯单位）：
+#:   小到不破坏「这格大约就是一拍 / 两拍」的读谱感，大到肉眼一眼能看出拐弯。
+_SPREAD_DEG = 30.0
+
+
+def _spread_seg(r: float, k: float, n: int) -> list[tuple[float, float, float]]:
+    """把一格（`travel = 180·r/k`，要拆 `n` 块）拆成**不全走直线**的 n 块。
+
+    只给「禁用 SetSpeed」用（见 `_SPREAD_DEG`）：均分会让长间隔变成一串 180° 直线，
+    整条路看起来就是一条直线。这里改成交替 `+D / −D`：
+
+      · `n=2`、两拍（360°）⇒ 210° + 150°
+      · `n=3`、三拍（540°）⇒ 210° + 150° + 180°
+      · 本来就不接近 180°（比如 90°、270°）⇒ 原样均分，不额外加花样
+
+    总角度恒等于原 `travel` ⇒ **时长一分不差**（时长只由 Σtravel 决定）；
+    任何一块被推出 `[2°, 340°]` 就整体退回均分（不许把角度顶到游戏上限外）。
+    返回的是 `plan` 用的 `(r, k, pause_beats)` 三元组。
+    """
+    total = 180.0 * float(r) / float(k)
+    base = total / float(n)
+    if n <= 1 or abs(base - 180.0) > 6.0:
+        return [(r / n, k, 0.0)] * n
+    angs = [base + (_SPREAD_DEG if i % 2 == 0 else -_SPREAD_DEG)
+            for i in range(n - 1)]
+    angs.append(total - sum(angs))          # 末块补差 ⇒ 总和不变
+    if any(a < TRAVEL_HARD_MIN or a > _SPLIT_MAX for a in angs):
+        return [(r / n, k, 0.0)] * n
+    return [(a * k / 180.0, k, 0.0) for a in angs]
+
+
+def _one_tier(rs, ks, ts) -> float:
+    """「禁用 SetSpeed」时挑**唯一**速度档（`_SETSPEED_OFF_PEN`）→ **1.0**。
+
+    为什么钉死 1.0 而不是「让最多层走直线的档」（2026-10-29 实测，三首曲子逐档对比）：
+
+      · `k=1` 是**唯一**能让 SetSpeed = 0 的档 —— 出生层（`floors[0]`）速度恒为 1.0，
+        选任何别的档都会在第 1 格冒出一个「1x → kx」的 SetSpeed；
+      · 形状也最好：`Timeline` k=1 发卡弯 **4**，k=2 是 **45**、k=4 是 **456**；
+        `Underground` k=1 发卡 **20**，k=2 是 **920**、k=4 是 **1164**。
+        （「最多层走直线」这个判据在未量化的连续 `r` 下几乎全是 0，选不出东西，
+         反而会挑到 k=2 —— 那是加 `base_bpm` 偏高时的假象。）
+      · 代价照实说：超 340° 的格要拆层 ⇒ 层数略增（`Timeline` 588 → 686），
+        但拆层**不改时长**（`fitdirect` 的时长恒等式不受影响，`err_max` 实测 0.0000ms）。
+
+    `ts` 里没有 1.0（用户自定义 tiers）时，退到离 1.0 最近的那档。
+    """
+    cand = [float(k) for k in (ts or SPEED_TIERS)]
+    if not cand:
+        return 1.0
+    return min(cand, key=lambda k: (abs(k - 1.0), k))
+
+
 def pick_tiers_dp(rs, p: SolveParams, *, tiers=None):
     """★ 用**用户那套参数**挑速度档（`docs/46`）。
 
@@ -272,9 +365,17 @@ def pick_tiers_dp(rs, p: SolveParams, *, tiers=None):
     tv_min = float(getattr(p, "travel_min", TRAVEL_SOFT_MIN) or TRAVEL_SOFT_MIN)
     # ★ 最大夹角（用户口径：≤ 270°）——`0` = 老口径（软上界 340）
     tv_max = float(getattr(p, "travel_max", 0.0) or 0.0)
+    # ★★ 2026-10-25：工作台「SetSpeed 变速」下拉在**直拟合**这条路上以前是**死键**。
+    #   上面注释说「故意传 None ⇒ 换档代价 = 直线优先度」，于是
+    #   `SolveParams.speed_switch_penalty`（= 那个下拉唯一的抓手）在这里被彻底忽略
+    #   ⇒ 界面里选「禁用」实测 72 → 72，逐位不变（工作台真机复现）。
+    #   现在：**只有显式抬高到饱和区（≥12）才交给 DP 用它**；
+    #   默认档仍是 3.0 ⇒ 继续传 None ⇒ 「直线优先」照旧控住取舍，老行为逐字节不变。
+    sw_pen = float(getattr(p, "speed_switch_penalty", 0.0) or 0.0)
+    explicit_pen = sw_pen if sw_pen >= _SWITCH_PEN_EXPLICIT else None
     travels, ks, _frac, _ev = solve_mod._dp_tiers(
         list(rs), ts, float(p.straight_weight), float(p.speed_penalty),
-        None, tv_min, travel_max=tv_max,
+        explicit_pen, tv_min, travel_max=tv_max,
         slow_speed_penalty=float(getattr(p, "slow_speed_penalty", 0.0) or 0.0))
     if int(getattr(p, "speed_min_run", 1) or 1) > 1:
         # ★ `keep_straight=True`：并档**不许把直线格变少**。
@@ -284,6 +385,18 @@ def pick_tiers_dp(rs, p: SolveParams, *, tiers=None):
                                          int(p.speed_min_run), tv_min,
                                          keep_straight=True, travel_max=tv_max)
         travels = [180.0 * r / k for r, k in zip(rs, ks)]
+    # ★★ 2026-10-29：「禁用」= **真·全谱一个档**（用户：「禁用以后还是会有 setspeed」）。
+    #   抬代价到 30 只能压到「块边界」级别，压不到 0 —— 有些格的 `travel` 用上一档会
+    #   超 358°/掉 2° 以下，`_tier_options` 压根不给这个候选，DP 被迫换档（见
+    #   `_SETSPEED_OFF_PEN` 的注释）。这里直接把 ks 钉成单档：换档数 = 0。
+    #   · 时长不受影响：某格时长 `= (travel/180)·period·k`，`travel` 随之变成 `180r/k`
+    #     ⇒ 恒等于 `r·period`（build 里那层拆层也是精确拆分）；
+    #   · 形状代价照实说：`travel` 超出 340° 的格拆成多层（单档模式下优先按整数个
+    #     180° 拆 ⇒ 仍是直线），极短格会变成小角度（发卡弯）。
+    if ks and sw_pen >= _SETSPEED_OFF_PEN:
+        k_only = _one_tier(rs, ks, ts)
+        ks = [k_only] * len(ks)
+        travels = [180.0 * r / k_only for r in rs]
     return ks, travels
 
 
@@ -399,34 +512,41 @@ def build(onsets, p: SolveParams | None = None, *, base_bpm: float = 0.0,
         }
     do_pause = bool(p.use_pause) if use_pause is None else bool(use_pause)
     pause_min = float(getattr(p, "pause_min_beats", 0.0) or 0.0)
+    # ★ 「禁用 SetSpeed」⇒ 全谱一个档（`pick_tiers_dp` 已经钉死）；这里的拆层要跟着
+    #   走「整数个 180°」而不是「340° 一格格切」，否则 720° 会被切成 3×240°（怪角度）。
+    off_mode = (str(tier_mode).lower() != "sticky"
+                and float(getattr(p, "speed_switch_penalty", 0.0) or 0.0)
+                >= _SETSPEED_OFF_PEN)
 
     # ---- 每个间隔 → 这一段的层：正常 1 层；长休止「1 层 + Pause」；再不行才拆层 ----
     plan: list[list[tuple[float, float, float]]] = []   # [(r, k, pause_beats), …]
     n_fill = n_pause = 0
-    tier_list = sorted(set(float(t) for t in (tiers or p.speed_tiers or SPEED_TIERS)))
     pause_floor = max(PAUSE_MIN_BEATS, pause_min)
     for i, (r, k) in enumerate(zip(rs, ks)):
         # ★ 长休止用「**一个直线格 + Pause 事件**」表示（`docs/24` 的等待拍），
         #   而不是硬拆成好几个大角度格 —— 后者正是「看起来一堆怪格子」的来源。
         #   时长照样精确：duration = (travel/180 + pb)·60000·k/base，
         #   取 travel = 180 ⇒ pb = r/k − 1。
+        # ★★ 2026-10-28 用户：「放暂停就是暂停，别在暂停格上放 SetSpeed」。
+        #   旧逻辑：当前档塞不下这么长的休止时，去 `tier_list` 里挑一个**更慢的档**
+        #   来凑时长 ⇒ 暂停格上凭空多出一个 SetSpeed，下一格往往还要换回来
+        #   = 一次暂停冒两个换档。实测（工作台默认 state）：`Timeline` 11 处暂停有
+        #   **9** 处带 SetSpeed、`unchanged mind` **7/7**、`Underground` **3/4**，
+        #   而且多是「4x → 0.5x」这种极端跳变（暂停变成慢动作爬行）。
+        #   新逻辑：**暂停格沿用上一段的档**（k 不变 ⇒ 该格绝不产生 SetSpeed），
+        #   时长照样精确：total = (1 + pb)·k·period，取 travel=180 ⇒ pb = r/k − 1。
+        #   · 上一段是**暂停格**也成立：暂停格自己的 k 就来自 `ks[i-1]`（递归保持）；
+        #   · `i == 0` 用出生层的 1.0（spawn 的 speed_k），同样不凭空换档；
+        #   · pb 太短（< PAUSE_MIN_BEATS）说明这段「一格直线就够」⇒ 走普通拆分。
         if do_pause and r >= pause_floor:
-            k_cap = r / (1.0 + pause_floor)          # 让 pb ≥ pause_floor
-            pick = None
-            if k <= k_cap:
-                pick = k                              # 沿用本层的档：不额外产生 SetSpeed
-            else:
-                cands = [t for t in tier_list if t <= k_cap]
-                if cands:
-                    pick = cands[-1]
-                elif k <= r:                          # 退一步：pb ≥ 0 就行
-                    pick = k
-            if pick:
-                pb = r / pick - 1.0
-                if pb >= PAUSE_MIN_BEATS - 1e-9:
-                    plan.append([(pick, pick, pb)])
-                    n_pause += 1
-                    continue
+            k_pause = 1.0 if i == 0 else ks[i - 1]
+            pb = r / k_pause - 1.0
+            min_pb = (_PAUSE_PB_MIN_BEATS if _PAUSE_PB_MIN_BEATS is not None
+                      else PAUSE_MIN_BEATS)
+            if pb >= min_pb - 1e-9:
+                plan.append([(k_pause, k_pause, pb)])
+                n_pause += 1
+                continue
         tv = 180.0 * r / k
         units = 12.0 * r / k                  # 这一格值多少个 15°（阶梯模式下是整数）
         if angle_ladder and abs(units - round(units)) < 1e-6 and round(units) >= 1:
@@ -439,11 +559,26 @@ def build(onsets, p: SolveParams | None = None, *, base_bpm: float = 0.0,
             plan.append([(r * (p_ / float(j)), k, 0.0) for p_ in parts])
             continue
         n = 1
-        if tv > _SPLIT_MAX:
-            n = int(tv // _SPLIT_MAX) + 1
+        # ★ 禁用档用 360° 上限（`_SPLIT_MAX_OFF`）：两拍格 `tv=360` 不再拆，直接一整块；
+        #   其余档位仍用 340°（默认档形状逐字节不变）。
+        cap = _SPLIT_MAX_OFF if off_mode else _SPLIT_MAX
+        if tv > cap:
+            n = int(tv // cap) + 1
+            if off_mode:
+                # 单档禁用：`tv/180` 接近整数 ⇒ 按整数拆（砖数最省；
+                # 角度由下面的 `_spread_seg` 打散，**不再全是 180°**）
+                q = tv / 180.0
+                m = int(round(q))
+                if m >= 2 and abs(q - m) <= 0.02:
+                    n = m
         if n > 1:
             n_fill += n - 1
-        plan.append([(r / n, k, 0.0)] * n)
+            # ★★ 禁用单档：拆出来的块必须打散角度 —— 按 `180/n` 均分会把两拍格变成
+            #   `180+180`、四拍格变成 `180×4`，整条路就是一条直线
+            #   （用户 2026-10-29：「怎么给我走成直线了」）。见 `_SPREAD_DEG`。
+            plan.append(_spread_seg(r, k, n) if off_mode else [(r / n, k, 0.0)] * n)
+        else:
+            plan.append([(r, k, 0.0)])
 
     floors: list[Floor] = [Floor(travel=FIRST_TRAVEL, bpm=bb, twirl=False,
                                  turn=0.0, heading=0.0, angle=0.0, speed_k=1.0)]
@@ -454,7 +589,9 @@ def build(onsets, p: SolveParams | None = None, *, base_bpm: float = 0.0,
             floors.append(Floor(travel=180.0 * r / k, bpm=bb / k, twirl=False,
                                 turn=0.0, heading=0.0, angle=0.0, speed_k=k,
                                 pause_beats=pb))
-    tail_k = ks[-1]
+    # ★ 尾层跟**最后一格实际的档**走（暂停格可能沿用了上一段的档 ⇒ 不再是 `ks[-1]`），
+    #   否则尾层会凭空多出一个换回 `ks[-1]` 的 SetSpeed。
+    tail_k = floors[-1].speed_k
     floors.append(Floor(travel=FIRST_TRAVEL, bpm=bb / tail_k, twirl=False,
                         turn=0.0, heading=0.0, angle=0.0, speed_k=tail_k))
     # ★ 最后一个 onset 落在**尾层**上（区间只有 n−1 个，循环只给出前 n−1 个）
@@ -488,7 +625,10 @@ def build(onsets, p: SolveParams | None = None, *, base_bpm: float = 0.0,
     rep.err_max_ms = round(es[-1], 6)
     rep.travel_min = round(min((f.travel for f in floors[1:-1]), default=180.0), 6)
     rep.travel_max = round(max((f.travel for f in floors[1:-1]), default=180.0), 6)
-    rep.n_hairpin = sum(1 for f in floors[1:-1] if f.travel < 60.0 or f.travel > 300.0)
+    # ★ 2026-10-29：`360°` 是**整圈**（禁用档两拍长格就是这么写的），不是发卡弯 ——
+    #   统计里排除掉，否则状态栏的「发卡弯」会被整圈砖抬高（实测 Timeline 10 → 56）。
+    rep.n_hairpin = sum(1 for f in floors[1:-1]
+                        if f.travel < 60.0 or (300.0 < f.travel < 359.0))
     rep.k_used = tuple(sorted({float(k) for k in ks}))
 
     # ★ 15° 阶梯的账（`angle_ladder`）：挪了多少 / 挪不动多少 / 最终还有几层不在阶梯上
