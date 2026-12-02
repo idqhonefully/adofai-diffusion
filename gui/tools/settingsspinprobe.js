@@ -1,5 +1,5 @@
 // settingsspinprobe.js —— 验证「设置图标转圈」+「回弹更深更慢」
-// 自起静态服务 + 无头 Supermium(CDP) + WebSocket 跑 Runtime.evaluate。
+// 自起静态服务 + 无头 Chromium(CDP) + WebSocket 跑 Runtime.evaluate。
 // 用法：node tools/settingsspinprobe.js
 const { spawn } = require('child_process');
 const http = require('http');

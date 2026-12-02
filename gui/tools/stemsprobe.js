@@ -90,12 +90,12 @@ window.__devHostMsg({
   type: 'stems',
   job: '<REPO>/output/.work/FallenEra_1789790176',
   items: [
-    { name: 'input_bass.wav', path: 'D:/x/stems/input_bass.wav' },
-    { name: 'input_drums.wav', path: 'D:/x/stems/input_drums.wav' },
-    { name: 'input_guitar.wav', path: 'D:/x/stems/input_guitar.wav' },
-    { name: 'input_instrumental.wav', path: 'D:/x/stems/input_instrumental.wav' },
-    { name: 'input_other.wav', path: 'D:/x/stems/input_other.wav' },
-    { name: 'input_piano.wav', path: 'D:/x/stems/input_piano.wav' }
+    { name: 'input_bass.wav', path: '<TMP>/stems/input_bass.wav' },
+    { name: 'input_drums.wav', path: '<TMP>/stems/input_drums.wav' },
+    { name: 'input_guitar.wav', path: '<TMP>/stems/input_guitar.wav' },
+    { name: 'input_instrumental.wav', path: '<TMP>/stems/input_instrumental.wav' },
+    { name: 'input_other.wav', path: '<TMP>/stems/input_other.wav' },
+    { name: 'input_piano.wav', path: '<TMP>/stems/input_piano.wav' }
   ]
 });
 await wait(260);

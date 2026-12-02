@@ -21,7 +21,7 @@ is the only way to get a byte-faithful spinner.
   The reference demo the user supplied also uses the full U+E052..E0CB range.
 
 Outputs go to BOTH the dev tree and the portable package tree, because the running app
-serves gui/ from the package (<REPO>/gui).
+serves gui/ from the package (<PKG>/gui).
 
 Run:  <REPO>/audio-sep/runtime/python.exe gui/tools/build_win_loader.py
 
@@ -39,24 +39,27 @@ from PIL import Image, ImageDraw, ImageFont, ImageChops
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANDIDATES = [
     os.path.join(HERE, "fonts", "segoe_slboot.ttf"),
-    r"<PICT>/Windows11load/segoe_slboot.ttf",
-    r"<PICT>/Windows11_LoaderGIF/loader.ttf",
+    r"<DESKTOP>/Windows11load/segoe_slboot.ttf",
+    r"<DESKTOP>/Windows11_LoaderGIF/loader.ttf",
 ]
 FONT = next((p for p in CANDIDATES if os.path.exists(p)), None)
 
 # ---- Win8/10 orbiting-dots spinner (used right next to the 开始生成 button) ----
-DEV = r"<REPO>/gui/loader8.webp"
-PKG = r"<REPO>/gui/loader8.webp"
-DEV_L = r"<REPO>/gui/loader8-light.webp"
-PKG_L = r"<REPO>/gui/loader8-light.webp"
+# 两棵树由环境变量指定（默认值只是占位，按自己的目录改）
+_DEV_ROOT = os.environ.get("ADOFAI_STUDIO_ROOT", r"<REPO>")
+_PKG_ROOT = os.environ.get("ADOFAI_PKG_ROOT", r"<PKG>")
+DEV = os.path.join(_DEV_ROOT, "gui", "loader8.webp")
+PKG = os.path.join(_PKG_ROOT, "gui", "loader8.webp")
+DEV_L = os.path.join(_DEV_ROOT, "gui", "loader8-light.webp")
+PKG_L = os.path.join(_PKG_ROOT, "gui", "loader8-light.webp")
 START, END = 0xE052, 0xE0CB      # official range; trailing blanks KEPT (see header)
 DUR = 33                         # ms/frame (~30fps, matches the reference demo default)
 CANVAS, FS, OUT = 160, 120, 128
 
 # ---- Win11 ProgressRing (stage-list "running" dot) ----
-WIN11_SRC = r"<REPO>/gui/loader.webp"   # official arc, white (from Windows11Loader.gif)
-WIN11_DEV = r"<REPO>/gui/loader11.webp"
-WIN11_PKG = r"<REPO>/gui/loader11.webp"
+WIN11_SRC = os.path.join(_DEV_ROOT, "gui", "loader.webp")   # official arc, white (from Windows11Loader.gif)
+WIN11_DEV = os.path.join(_DEV_ROOT, "gui", "loader11.webp")
+WIN11_PKG = os.path.join(_PKG_ROOT, "gui", "loader11.webp")
 WIN11_OUT = 64            # 16px on screen => 4x, crisp on HiDPI
 
 # 🔴 Tint colours MUST track shell-ui.css's --fl-accent (dark / light blocks).

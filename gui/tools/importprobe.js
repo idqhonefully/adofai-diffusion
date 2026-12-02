@@ -73,13 +73,13 @@ window.fetch = function (input, init) {
 
 const MIDI_ITEMS = [
   {
-    name: 'Demo Song_stems_combined.mid', song: 'Demo Song', path: 'D:\\out\\.work\\Demo Song_1\\Demo Song_stems_combined.mid',
-    job: 'D:\\out\\.work\\Demo Song_1', size: '86.0 KB', bytes: 88064, mtime: 1789901575000,
-    audio: 'D:\\out\\.work\\Demo Song_1\\job\\input.wav', has_chart: true,
+    name: 'Demo Song_stems_combined.mid', song: 'Demo Song', path: '<TMP>\\.work\\Demo Song_1\\Demo Song_stems_combined.mid',
+    job: '<TMP>\\.work\\Demo Song_1', size: '86.0 KB', bytes: 88064, mtime: 1789901575000,
+    audio: '<TMP>\\.work\\Demo Song_1\\job\\input.wav', has_chart: true,
   },
   {
-    name: 'No Audio_stems_combined.mid', song: 'No Audio', path: 'D:\\out\\.work\\No Audio_2\\No Audio_stems_combined.mid',
-    job: 'D:\\out\\.work\\No Audio_2', size: '12.0 KB', bytes: 12288, mtime: 1789800000000,
+    name: 'No Audio_stems_combined.mid', song: 'No Audio', path: '<TMP>\\.work\\No Audio_2\\No Audio_stems_combined.mid',
+    job: '<TMP>\\.work\\No Audio_2', size: '12.0 KB', bytes: 12288, mtime: 1789800000000,
     audio: '', has_chart: false,
   },
 ];
@@ -1123,7 +1123,7 @@ const MD_SAMPLE = [
   const goGen = await ev('!!document.getElementById("wbGoGen")');
   check('拦阻卡里给了「去生成谱面」的出口', goGen === true);
 
-  await feed({ type: 'midis', items: MIDI_ITEMS, count: 2, work_dir: 'D:\\out\\.work' });
+  await feed({ type: 'midis', items: MIDI_ITEMS, count: 2, work_dir: '<TMP>\\.work' });
   p = await probe();
   check('★ 有历史：隐藏拦阻卡、显示列表', p.wbEmptyShown === false && p.wbPickShown === true);
   check('★ 列出全部生成过的 MIDI（本例 2 条）', p.midiRows === 2, `midiRows=${p.midiRows}`);
@@ -1173,7 +1173,7 @@ const MD_SAMPLE = [
   check('缺件时给「按此路径新建模板」与「打开所在目录」两个按钮',
     (await ev('!!document.getElementById("mkExplainBtn") && !!document.getElementById("openExplainDir")')) === true);
   // ★ 2026-09-26 主人裁定（拿截图质问）：关于页**不许**再写
-  //   "读取程序目录下的 explain.md，按 Markdown 渲染。当前路径：D:\…" —— 那是给开发者看的说明 + 本机绝对路径。
+  //   "读取程序目录下的 explain.md，按 Markdown 渲染。当前路径：<REPO>" —— 那是给开发者看的说明 + 本机绝对路径。
   //   下面两条是**负对照**：谁把它改回来，这两条必红（且与"有没有 explain.md"无关，缺件态也成立）。
   check('★ 关于页没有解释实现的那行提示（.hint 应为空）', p.aboutHint === '', JSON.stringify(p.aboutHint));
   check('★ DOM 里已无 #explainPath 节点',

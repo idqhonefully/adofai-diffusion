@@ -6,8 +6,8 @@
  *
  * 关键点：这个脚本要用**他包内的 Electron**去跑（它自带 asar 支持，是最权威的读取器）：
  *   cd <打了补丁的应用目录>
- *   ELECTRON_RUN_AS_NODE=1 timeout 30 './xx.exe' "D:/…/gui/tools/asar-vs-deliver.js" \
- *       "D:/…/resources/app.asar" "<REPO>/deliver/workbench-v2"
+ *   ELECTRON_RUN_AS_NODE=1 timeout 30 './xx.exe' "<REPO>/gui/tools/asar-vs-deliver.js" \
+ *       "<REPO>/resources/app.asar" "<REPO>/deliver/workbench-v2"
  * ⚠️ 子进程别带 ELECTRON_RUN_AS_NODE 的话，他会当 GUI 启动（沙箱里还起不来）——
  *    这里**故意**用 node 模式跑，就是为了借 Electron 的 asar 读取实现。
  *

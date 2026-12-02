@@ -4,8 +4,8 @@ import sys, os, time, shutil, traceback
 sys.path.insert(0, r'<REPO>/gui')
 import backend  # noqa: E402
 
-AUDIO = r'<PICT>/HyuN - Grin.mp3'
-DESKTOP = r'<PICT>'
+AUDIO = r'<DESKTOP>/HyuN - Grin.mp3'
+DESKTOP = r'<DESKTOP>'
 SIZE = 'large'
 LOG = r'<REPO>/audio-sep/bench/grin_run.log'
 

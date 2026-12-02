@@ -144,7 +144,7 @@ const CODE_STAGE = extract(
   chk("precLabel 说明不吃精度档", /OSN1/.test(els.precLabel.textContent), els.precLabel.textContent);
 
   section("坑④：选完音乐后 OSN1 应**立刻**可生成（不许先点 MuScriptor 精度）");
-  AUDIO_PATH = "D:/x/song.ogg";
+  AUDIO_PATH = "<TMP>/song.ogg";
   setMode("osn1");
   chk("OSN1 + 已选音乐 → 生成按钮已启用", els.genBtn.disabled === false, "disabled=" + els.genBtn.disabled);
 

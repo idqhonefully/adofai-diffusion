@@ -45,6 +45,24 @@ chartgen/              联合开发的 fork（LINIX099/adofai-chart-generator，
 **不入库的东西**逐项在 `EXTERNAL_ASSETS.md`：模型权重 / ffmpeg / Python 运行时 /
 打包产物 / 语料 / 输出。仓库里**没有密钥**。
 
+### 代码里出现的占位符
+
+源码不写死任何本机路径。探针 / 工具脚本里用这些占位符，跑之前按自己的目录改，
+或者改用环境变量：
+
+| 占位符 | 含义 | 对应环境变量 |
+| --- | --- | --- |
+| `<REPO>` | 本仓库根目录 | `ADOFAI_STUDIO_ROOT` |
+| `<PKG>` | 便携包（分发包）根目录 | `ADOFAI_PKG_ROOT` |
+| `<DESKTOP>` | 桌面目录 | — |
+| `<TMP>` | 任意临时 / 工作目录 | — |
+| `<DATA>` | 权重 / 数据目录 | — |
+| `<SDK>` | .NET SDK 目录 | `DOTNET_ROOT` |
+
+`tools/`、`gui/tools/`、`app-cs/tools/`、`audio-sep/probes/` 下是开发期的探针与验收脚本
+（CDP 截图、像素测量、几何校验、权重结构探测）。**它们不是运行必需**，但一并开源，
+方便对照「某个结论是怎么验出来的」。
+
 * * *
 
 ## 二、快速开始（开发者）

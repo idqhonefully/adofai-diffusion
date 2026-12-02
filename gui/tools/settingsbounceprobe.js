@@ -1,5 +1,5 @@
 // settingsbounceprobe.js —— 验证「设置图标已撤掉旋转、与其它按钮同构、按下回弹一致」
-// 自起静态服务 + 无头 Supermium(CDP)。用法：node tools/settingsbounceprobe.js
+// 自起静态服务 + 无头 Chromium(CDP)。用法：node tools/settingsbounceprobe.js
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');

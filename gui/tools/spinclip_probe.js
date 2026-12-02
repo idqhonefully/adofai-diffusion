@@ -2,7 +2,7 @@
 //   1) 报告设置 .ico 的计算样式 overflow（修复后应为 hidden）
 //   2) 截「静止」与「旋转到包围盒最大(~45°)」两张全窗图
 //   3) 按图标中心裁出 48x48 放大 6x 的两张小图，交给 pngprobe 出字符画 + 给人看
-// 自起静态服务 + 无头 Supermium(CDP)。用法：node tools/spinclip_probe.js
+// 自起静态服务 + 无头 Chromium(CDP)。用法：node tools/spinclip_probe.js
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');

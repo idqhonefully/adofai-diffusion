@@ -32,8 +32,6 @@ import backend    # noqa: E402
 FAILS = []
 TOTAL = [0]
 
-_TMP = tempfile.mkdtemp(prefix="geninfo_check_")
-
 
 def ck(name, cond, extra=""):
     TOTAL[0] += 1
@@ -44,10 +42,10 @@ def ck(name, cond, extra=""):
 
 print("== ① OSN1 形状回执：不许再炸，且 midi 回退成 JSON 路径 ==")
 osn1_info = {
-    "json": os.path.join(_TMP, "osn1_timestamps.json"),
+    "json": r"<TMP>\osn1_timestamps.json",
     "midi": None,
-    "stems_dir": _TMP,
-    "work_dir": _TMP,
+    "stems_dir": r"<TMP>",
+    "work_dir": r"<TMP>",
     "stems": {"melody": {"onsets": 919}, "drums": {"onsets": 576}},
     "failed": [],
 }
@@ -66,7 +64,7 @@ ck("stems 计数 = 2", p_osn1.get("stems") == 2, p_osn1.get("stems"))
 ck("state 原样透传", p_osn1.get("state") == {"base_bpm": 180.0})
 
 print("== ② 负对照：连 midi 键都没有的 info（旧写法的必炸输入） ==")
-legacy = {"json": os.path.join(_TMP, "a.json")}   # 刻意不提供 midi 键
+legacy = {"json": r"<TMP>\a.json"}   # 刻意不提供 midi 键
 try:
     p_legacy = gen_cli.generated_payload(legacy, {})
     ck("缺 midi 键也不炸", True)
@@ -76,7 +74,7 @@ except Exception as e:
     ck("midi 仍回退成 json", False)
 
 print("== ③ MuScriptor 形状：原有行为一字不改 ==")
-mus_info = {"midi": os.path.join(_TMP, "combined.mid"), "stems_dir": _TMP, "work_dir": _TMP,
+mus_info = {"midi": r"<TMP>\combined.mid", "stems_dir": r"<TMP>", "work_dir": r"<TMP>",
             "stems": {"a": 1, "b": 2, "c": 3}, "failed": ["c（超时）"]}
 p_mus = gen_cli.generated_payload(mus_info, {})
 ck("midi 仍是 MIDI 路径", p_mus.get("midi") == mus_info["midi"], p_mus.get("midi"))

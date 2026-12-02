@@ -7,7 +7,7 @@
  * 用法：
  *   node tools/uicheck.js [url] [chrome.exe]
  *   默认 url = http://127.0.0.1:8766/workbench/index.html
- *   默认 chrome = 从 PATH 取 chrome/chromium（可传第 2 参数为自定义 chrome 路径）
+ *   默认 chrome = chrome（本机唯一 Chromium 内核浏览器）
  * 输出：逐条 PASS/FAIL + 页面里的 JS 异常（Runtime.exceptionThrown / Log error）。
  * ============================================================================
  */
@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/workbench/index.html';
-const CHROME = process.argv[3] || process.env.UICHECK_CHROME || 'chrome';
+const CHROME = process.argv[3] || 'chrome';
 const PORT = 9333;
 const UDD = process.env.UICHECK_UDD || '<REPO>\\output\\.tmp\\uicheck-profile';
 

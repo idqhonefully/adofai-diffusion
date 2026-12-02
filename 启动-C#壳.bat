@@ -6,15 +6,10 @@ title ADOFAI Studio (C# 壳)
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
 
-rem ---- .NET：优先 PATH 里的 dotnet；维护者本机另放在 D:\dotnet\sdk10 ----
+rem ---- .NET 10 SDK：优先 PATH 里的 dotnet，其次环境变量 DOTNET_ROOT ----
 set "DOTNET_HOST="
 where dotnet >nul 2>&1 && set "DOTNET_HOST=dotnet"
-if not defined DOTNET_HOST (
-  if exist "D:\dotnet\sdk10\dotnet.exe" (
-    set "DOTNET_ROOT=D:\dotnet\sdk10"
-    set "DOTNET_HOST=D:\dotnet\sdk10\dotnet.exe"
-  )
-)
+if not defined DOTNET_HOST if defined DOTNET_ROOT if exist "%DOTNET_ROOT%\dotnet.exe" set "DOTNET_HOST=%DOTNET_ROOT%\dotnet.exe"
 
 set "SELF=%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiStudio.exe"
 set "DEV=%ROOT%out\Debug\net10.0-windows\AdofaiStudio.exe"

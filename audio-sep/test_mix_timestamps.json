@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "source_audio": "test_mix.wav",
+  "duration_sec": 4.0,
+  "sample_rate": 22050,
+  "hop_ms": 5.805,
+  "separation_model": "bsr_roformer_sw_onnx",
+  "onset_model": "melody",
+  "lead_stem": "other",
+  "vocal_mode": "auto",
+  "has_vocals": false,
+  "bpm_hint": 120.0,
+  "stems": {
+    "melody": {
+      "source": "other",
+      "method": "onsetnet",
+      "model": "onset_net_melody.pt",
+      "onsets_sec": [
+        0.0697,
+        0.0929,
+        0.1103,
+        0.1974,
+        0.2961,
+        0.4238,
+        0.6792,
+        0.981,
+        1.5673,
+        1.8112,
+        2.0608,
+        2.3278,
+        2.5774,
+        2.8154,
+        3.0534,
+        3.3379,
+        3.6049,
+        3.8371,
+        3.988
+      ],
+      "onsets_frame": [
+        12,
+        16,
+        19,
+        34,
+        51,
+        73,
+        117,
+        169,
+        270,
+        312,
+        355,
+        401,
+        444,
+        485,
+        526,
+        575,
+        621,
+        661,
+        687
+      ]
+    },
+    "drums": {
+      "source": "drums",
+      "method": "spectral_flux",
+      "onsets_sec": [],
+      "onsets_frame": []
+    },
+    "bass": {
+      "source": "bass",
+      "method": "spectral_flux",
+      "onsets_sec": [],
+      "onsets_frame": []
+    },
+    "guitar": {
+      "source": "guitar",
+      "method": "spectral_flux",
+      "onsets_sec": [],
+      "onsets_frame": []
+    },
+    "piano": {
+      "source": "piano",
+      "method": "spectral_flux",
+      "onsets_sec": [],
+      "onsets_frame": []
+    }
+  }
+}

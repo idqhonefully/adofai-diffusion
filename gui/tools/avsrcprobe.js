@@ -28,8 +28,8 @@ const UDD = process.env.AVSRC_UDD || '<REPO>\\output\\.tmp\\avsrc-profile';
 // ── 测试素材（都在本机真实存在，别用假路径冒充"存在"）──────────────────────
 const MIDI = '<REPO>\\output\\.work\\HyuN - Grin_1789901575\\HyuN - Grin_stems_combined.mid';
 const PROJ_WAV = '<REPO>\\output\\.work\\HyuN - Grin_1789901575\\job\\input.wav';
-const USER_MP3 = '<PICT>\\HyuN - Grin.mp3';
-const GONE_MP3 = '<PICT>\\__avsrcprobe_no_such_song__.mp3';
+const USER_MP3 = '<DESKTOP>\\HyuN - Grin.mp3';
+const GONE_MP3 = '<DESKTOP>\\__avsrcprobe_no_such_song__.mp3';
 // 负向用：**不是**我们流水线产物的一份 MIDI（同目录下没有 job/input.wav）
 const SAMPLE_MIDI = '<REPO>\\chartgen\\samples\\Automaton_Waltz.mid';
 

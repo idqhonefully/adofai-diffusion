@@ -34,6 +34,17 @@
 - **音频读取容错**：`librosa` 读不了的坏文件降级为分块读取，停最后好块后补静音。
 - **训练运行时按需下载**：主包不带 torch，需要训练时再下（CPU 154MB / GPU 2518MB）。
 
+### 新增：开发探针与工具脚本（一并开源）
+
+- `tools/dl_models.py` + `下载模型.bat`：模型 / ORT 运行时下载器（显式 UA，绕开 LFS CDN 403；
+  支持 `--runtime --arch cuda13|cuda118` 与 `--check` 体检）。
+- `启动.bat`：包根启动器（找 exe，自动区分自包含版 / 开发版）。
+- `gui/tools/`（80+ 个）、`app-cs/tools/`（22 个）、`audio-sep/probes/`（6 个）：
+  CDP 截图、像素测量、几何校验、图标生成、权重结构探测等验收脚本。
+- `tools/unasar.js`、`tools/_asar_scan.js`：asar 解包与扫描。
+- 所有探针里的本机绝对路径已换成 `<REPO>` / `<PKG>` / `<SDK>` 等占位符，
+  关键脚本优先读 `ADOFAI_STUDIO_ROOT` / `ADOFAI_PKG_ROOT` / `DOTNET_ROOT`。
+
 ### 本次快照不含
 
 - 结构吸附（把生成走线吸附成直线 / 正方形）仍在实验，默认关闭且参数未定，**未进入本快照**。

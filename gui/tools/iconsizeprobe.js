@@ -1,7 +1,7 @@
 // iconsizeprobe.js —— 采样「设置图标」点击旋转期间/之后的
 //   · 渲染高度(getBoundingClientRect.height) —— 是否"增高"
 //   · 计算样式的 transform(矩阵) / rotate / transition / animationName —— 是否在动画结束后又跑一次"回弹过渡"
-// 自起静态服务 + 无头 Supermium(CDP)。
+// 自起静态服务 + 无头 Chromium(CDP)。
 // 用法：node tools/iconsizeprobe.js
 const { spawn } = require('child_process');
 const http = require('http');
