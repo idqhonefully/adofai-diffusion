@@ -10,7 +10,6 @@ if /i "%~1"=="--help" goto :help
 rem ---- 1) 在 bat 所在目录里找可执行文件（自包含优先，开发版兜底）----
 set "EXE="
 set "MODE="
-if exist "%ROOT%ADOFAI-Studio.exe"         (set "EXE=%ROOT%ADOFAI-Studio.exe"       & set "MODE=自包含"   & goto :found)
 if exist "%ROOT%AdofaiStudio.exe"          (set "EXE=%ROOT%AdofaiStudio.exe"        & set "MODE=自包含"   & goto :found)
 if exist "%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiStudio.exe" (
     set "EXE=%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiStudio.exe" & set "MODE=自包含" & goto :found
@@ -21,7 +20,7 @@ if exist "%ROOT%out\Debug\net10.0-windows\AdofaiStudio.dll" (
 
 echo.
 echo [错误] 在当前目录找不到 Studio 可执行文件。
-echo         自包含包应含 ADOFAI-Studio.exe（与本 bat 同目录）。
+echo         自包含包应含 AdofaiStudio.exe（与本 bat 同目录）。
 echo         开发版需 out\Debug\net10.0-windows\AdofaiStudio.dll。
 echo.
 pause
