@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """材质是否真的看得见 —— 用真实屏幕像素判定，不靠 hr 返回值。
 

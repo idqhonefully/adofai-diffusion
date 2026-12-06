@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """导出 OSN1 置信度 json —— 完全镜像 Studio 原本写 osn1_timestamps.json 的格式。
 

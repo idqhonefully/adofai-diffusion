@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """临时诊断 v3：壳的所有窗口（含弹出菜单）+ UI 线程是否还活着。"""
 import ctypes
 import ctypes.wintypes as wt

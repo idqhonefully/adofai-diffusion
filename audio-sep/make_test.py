@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """生成一段简单混合音频用于冒烟测试(纯标准库, 无需依赖)。"""

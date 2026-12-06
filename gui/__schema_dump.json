@@ -415,6 +415,31 @@
    "help": "关掉则行星绝对匀速、长音被夹断（speed_tiers 只留 1）"
   },
   {
+   "key": "twirl_force",
+   "group": "solve",
+   "label": "Twirl 数量",
+   "type": "combo",
+   "default": 1,
+   "target": "",
+   "scope": "solve",
+   "schedule": true,
+   "help": "生成页三档开关。大量放置必须同时关掉「角度回正」，否则回正会把上百个 Twirl 压回 1 个（2026-12-03 实测 559→1）。",
+   "options": [
+    {
+     "label": "完全不使用",
+     "value": 0
+    },
+    {
+     "label": "正常数量",
+     "value": 1
+    },
+    {
+     "label": "大量放置",
+     "value": 2
+    }
+   ]
+  },
+  {
    "key": "twirl_index",
    "group": "solve",
    "label": "Twirl 策略",
@@ -1429,7 +1454,8 @@
   "regions": [],
   "segments": [],
   "xk_ranges": [],
-  "segment_mode": "from"
+  "segment_mode": "from",
+  "twirl_force": 1
  },
  "beat_beats": [
   0.0,

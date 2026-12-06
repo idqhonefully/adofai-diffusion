@@ -11,10 +11,10 @@
 #   · 强调黄（齿轮 & 指示条）：R 明显 > B，且够亮
 #   · 文字白（"设置"两个汉字）：R≈G≈B 且亮
 import sys
-sys.path.insert(0, r'<REPO>\gui\tools')
+sys.path.insert(0, r'D:\adofai-studio\gui\tools')
 from pngprobe import load_png
 
-P = sys.argv[1] if len(sys.argv) > 1 else r'~\.workbuddy\clipboard-images\clipboard-2026-09-22T06-31-39-032Z-c479322a.png'
+P = sys.argv[1] if len(sys.argv) > 1 else r'C:\Users\Administrator\.workbuddy\clipboard-images\clipboard-2026-09-22T06-31-39-032Z-c479322a.png'
 w, h, px = load_png(P)
 print('%s  %dx%d' % (P.replace('\\', '/').split('/')[-1], w, h))
 

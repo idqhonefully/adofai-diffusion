@@ -162,6 +162,8 @@ def main():
     ap.add_argument("--mode", default="muscriptor",
                     choices=("muscriptor", "osn1"),
                     help="踩点方式：muscriptor=MuScriptor 逐轨转谱 / osn1=OSN1 自训练采点模型")
+    ap.add_argument("--twirl", type=int, default=1, choices=(0, 1, 2),
+                    help="Twirl 数量：0 完全不使用 / 1 正常（默认）/ 2 大量放置")
     args = ap.parse_args()
 
     # 对齐到指定 sidecar 端口（与 C# 托管实例一致）
@@ -186,6 +188,10 @@ def main():
     state = None
     if args.bpm is not None and args.bpm > 0:
         state = {"auto_bpm": False, "base_bpm": float(args.bpm)}
+    # 生成页「Twirl 数量」三档：0 不用 / 1 正常 / 2 大量（2026-12-03）
+    if state is None:
+        state = {}
+    state["twirl_force"] = int(args.twirl)
 
     # sidecar 已健康（通常是 C# 托管）→ 跳过 start()，否则会误杀 C# 进程
     ensure = not (args.port and backend.is_healthy())

@@ -1,9 +1,8 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 import sys, traceback
 print("torch import...", flush=True)
 import torch
 print("torch", torch.__version__, "cuda", torch.cuda.is_available(), flush=True)
-ckpt = r"<DATA>\model.ckpt"
+ckpt = r"D:\last_bak\OSU_model\model.ckpt"
 print("loading", ckpt, flush=True)
 try:
     obj = torch.load(ckpt, map_location="cpu", weights_only=False)

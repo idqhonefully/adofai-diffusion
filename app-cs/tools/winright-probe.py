@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """winright-probe.py —— 「右键窗口按钮 → 系统原生菜单」这条路的**记账式**实测。
 
 为什么不是 wininteract-probe.py 那条就够了：
@@ -20,7 +19,7 @@
     （对非前台窗口的第一下点击可能被"激活"吃掉）。所以探针会先自己抢前台（借前台
     线程的输入队列，和壳里 ShowSystemMenu 用的是同一招），抢不到就拒绝给结论。
 
-用法：<REPO>/python313/python.exe app-cs/tools/winright-probe.py
+用法：D:/adofai-studio/python313/python.exe app-cs/tools/winright-probe.py
 前置：壳要带 ADOFAI_SHELL_CDP=9222 起（默认不开调试口，这是故意的）。
 """
 import ctypes

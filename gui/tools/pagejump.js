@@ -40,11 +40,11 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8812;                       // 静态服务（仅在 url 省略时启用）
 const CDP = 9352;
-const CHROME = process.argv[3] || 'chrome';
-const OUT = process.argv[4] || '<REPO>\\output\\logs\\pagejump';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\pagejump';
 const BACKDROP = '#0E1116';              // 材质基色（主人那台实测档位）
 const USE_URL = process.argv[2] || '';
 const DSF = 1.5;                         // 主人那台 150% 缩放
@@ -89,7 +89,7 @@ function serve() {
   const child = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--mute-audio', '--remote-debugging-port=' + CDP,
-    '--user-data-dir=<REPO>\\output\\.tmp\\pagejump-profile',
+    '--user-data-dir=D:\\adofai-studio\\output\\.tmp\\pagejump-profile',
     '--window-size=' + W + ',' + H, 'about:blank',
   ], { stdio: 'ignore', windowsHide: true });
 

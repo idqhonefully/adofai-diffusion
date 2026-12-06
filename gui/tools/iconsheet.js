@@ -13,15 +13,15 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const OUT = process.argv[2] || '<REPO>\\output\\.tmp\\iconsheet.png';
-const CHROME = process.argv[3] || 'chrome';
+const OUT = process.argv[2] || 'D:\\adofai-studio\\output\\.tmp\\iconsheet.png';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9337;
-const UDD = '<REPO>\\output\\.tmp\\iconsheet-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\iconsheet-profile';
 const CELL = 60, N = 6;
 
-const FLUENT24 = fs.readFileSync('<REPO>/output/.tmp/set24.svg', 'utf8')
+const FLUENT24 = fs.readFileSync('D:/adofai-studio/output/.tmp/set24.svg', 'utf8')
   .match(/ d="([^"]+)"/)[1];
-const FLUENT20 = fs.readFileSync('<REPO>/output/.tmp/set20.svg', 'utf8')
+const FLUENT20 = fs.readFileSync('D:/adofai-studio/output/.tmp/set20.svg', 'utf8')
   .match(/ d="([^"]+)"/)[1];
 
 // 我们当前页面里那版（手画齿轮：环 + 轴孔 + 8 齿）
@@ -49,7 +49,7 @@ const html = `<!doctype html><meta charset="utf-8"><style>
         color:#D6D6D6;background:#1E2026;}
 </style><div class="row">${cands.map(([, svg]) => `<div class="cell">${svg}</div>`).join('')}</div>`;
 
-const file = '<REPO>\\output\\.tmp\\iconsheet.html';
+const file = 'D:\\adofai-studio\\output\\.tmp\\iconsheet.html';
 fs.writeFileSync(file, html, 'utf8');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

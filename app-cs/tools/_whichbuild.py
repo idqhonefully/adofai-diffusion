@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """_whichbuild.py —— 判断某个 AdofaiStudio.dll 里到底是哪一版的代码。

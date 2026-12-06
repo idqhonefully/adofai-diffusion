@@ -6,7 +6,7 @@
  * 交给无头 Chromium 的 canvas 缩放（imageSmoothingQuality:'high'，比手写盒式滤波好）。
  *
  * 用法：node tools/mkappicon.js [尺寸] [源] [目标]
- * 默认 128 / <REPO>/gui/icon.ico / <REPO>/gui/app-icon.png
+ * 默认 128 / D:/adofai-studio/gui/icon.ico / D:/adofai-studio/gui/app-icon.png
  * ========================================================================== */
 const { spawn } = require('child_process');
 const http = require('http');
@@ -14,9 +14,9 @@ const fs = require('fs');
 const path = require('path');
 
 const SIZE = parseInt(process.argv[2] || '128', 10);
-const SRC = process.argv[3] || '<REPO>\\gui\\icon.ico';
-const DST = process.argv[4] || '<REPO>\\gui\\app-icon.png';
-const TMP = '<REPO>\\output\\.tmp\\_appicon_src.png';
+const SRC = process.argv[3] || 'D:\\adofai-studio\\gui\\icon.ico';
+const DST = process.argv[4] || 'D:\\adofai-studio\\gui\\app-icon.png';
+const TMP = 'D:\\adofai-studio\\output\\.tmp\\_appicon_src.png';
 
 /* .ico 在 Chromium 的 <img> 里解不出来（EncodingError）—— 所以先在 node 侧把
    ICO 目录里那帧 PNG 原样抠出来落盘，再喂给 canvas。10 行，比找解码库省事。 */
@@ -38,9 +38,9 @@ function extractIcoPng(icoPath) {
   }
   throw new Error('这个 .ico 里没有 PNG 帧（可能全是 BMP 帧）');
 }
-const CHROME = process.env.CHROME || 'chrome';
+const CHROME = process.env.CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9338;
-const UDD = '<REPO>\\output\\.tmp\\mkappicon-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\mkappicon-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

@@ -1,11 +1,10 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
-"""两树一致性核查（dev 树 <REPO>  vs  便携包 <PKG>）。
+"""两树一致性核查（dev 树 A:\adofai-studio  vs  便携包 D:\adofai-studio_C）。
 
 背景 / 为什么需要它
 -------------------
-跑着的程序（8766）serve 的是**包内树** `<PKG>\\gui`；
-但源码改动都发生在 **dev 树** `<REPO>`。
+跑着的程序（8766）serve 的是**包内树** `D:\\adofai-studio_C\\gui`；
+但源码改动都发生在 **dev 树** `A:\\adofai-studio`。
 「改动只落一棵树」= 界面纹丝不动（SPA 不热重载），排查起来极费时。
 每次改前端后跑一遍本脚本，任何不一致都会立刻报出来。
 
@@ -28,8 +27,8 @@ import argparse
 import os
 import sys
 
-DEV = os.environ.get("ADOFAI_STUDIO_ROOT", r'<REPO>')
-PKG = os.environ.get("ADOFAI_PKG_ROOT", r'<PKG>')
+DEV = r'A:\adofai-studio'
+PKG = r'D:\adofai-studio_C'
 
 SKIP_DIRS = {'__pycache__', 'webview_cache', 'node_modules', '.git', 'dist'}
 SKIP_NAMES = {'__load_dump.json'}

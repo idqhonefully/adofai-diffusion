@@ -11,9 +11,9 @@ const fs = require('fs');
 const http = require('http');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8799/index.html';
-const CHROME = process.argv[3] || 'chrome';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9342;
-const UDD = '<REPO>\\output\\.tmp\\sidebarprobe-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\sidebarprobe-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {
@@ -257,7 +257,7 @@ const SNAP = `(function(){
 
   // ① 宿主正常应答 ⇒ 绝不该出现红字（这是主人截图那一条）
   await clickAbout();
-  await feed({ type: 'explain', ok: true, path: '<REPO>\\gui\\explain.md', text: '# 标题\n\n正文', size: '1.2 KB' });
+  await feed({ type: 'explain', ok: true, path: 'D:\\adofai-studio\\gui\\explain.md', text: '# 标题\n\n正文', size: '1.2 KB' });
   await sleep(3200);
   const st1 = JSON.parse(await statusOf());
   const ok1 = !/err/.test(st1.cls) && !/宿主没有回应/.test(st1.txt);

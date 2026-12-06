@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """train_onset_bsr.py — 用 BSR 6 通道 mel 重训 OnsetNet（让模型认 BSR 这手"好字"）。
 

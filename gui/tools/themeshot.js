@@ -19,7 +19,7 @@ const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8896/index.html';
 const THEME = (process.argv[3] || 'dark').toLowerCase() === 'light' ? 'light' : 'dark';
-const OUT = process.argv[4] || ('<REPO>\\output\\logs\\themeshot-' + THEME);
+const OUT = process.argv[4] || ('D:\\adofai-studio\\output\\logs\\themeshot-' + THEME);
 const PAGE = (process.argv[5] || '').toLowerCase();
 
 /* 假桥：与 importprobe.js 用的同一套（页面发出的消息收进 __SENT，
@@ -39,7 +39,7 @@ window.chrome.webview = {
 
 /* 与 C# 宿主 Materials.ToWire() / Appearances.ToWire() 对齐的一份 appinfo 素材。 */
 const APPINFO = {
-  app: 'ADOFAI Studio', studio_dir: '<REPO>', output_dir: '<REPO>\\output',
+  app: 'ADOFAI Studio', studio_dir: 'D:\\adofai-studio', output_dir: 'D:\\adofai-studio\\output',
   gateway: 'http://127.0.0.1:8766', sidecar: '127.0.0.1:8765',
   material: 'mica',
   appearance: THEME,
@@ -54,9 +54,9 @@ const APPINFO = {
   ],
 };
 
-const CHROME = 'chrome';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9339;
-const UDD = '<REPO>\\output\\.tmp\\themeshot-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\themeshot-profile';
 
 /* 该主题的"窗口底"色 —— 与 C# Appearances.BaseHex 保持一致（改了那边这里也要改）。 */
 const BASE = { dark: '#0E1116', light: '#F3F3F3' };

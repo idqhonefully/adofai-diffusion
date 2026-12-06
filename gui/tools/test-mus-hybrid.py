@@ -3,7 +3,7 @@
 """test-mus-hybrid.py —— mus_hybrid.py（CPU+GPU 混合推理）的回归测试
 
 必须用 mus_env 的解释器跑（要 import muscriptor）：
-    <REPO>/audio-sep/mus_env/Scripts/python.exe <REPO>/gui/tools/test-mus-hybrid.py
+    D:/adofai-studio/audio-sep/mus_env/Scripts/python.exe D:/adofai-studio/gui/tools/test-mus-hybrid.py
 
 三段，全部断言，不靠肉眼：
 
@@ -30,7 +30,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]          # <REPO>
+ROOT = Path(__file__).resolve().parents[2]          # D:/adofai-studio
 AUDIOSEP = ROOT / "audio-sep"
 MUS_PY = AUDIOSEP / "mus_env" / "Scripts" / "python.exe"
 HYBRID = AUDIOSEP / "mus_hybrid.py"

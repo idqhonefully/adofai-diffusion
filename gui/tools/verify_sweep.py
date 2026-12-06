@@ -5,7 +5,7 @@
 # 旋转 45° 时外延最大，所以重点看 a45_visible 的 maxext；若 maxext <= 10.5（留 0.5 余量）则安全。
 import glob, os, struct, zlib, sys
 
-OUT = r'<REPO>\output\.tmp\gearsweep'
+OUT = r'D:\adofai-studio\output\.tmp\gearsweep'
 
 def read_png(fp):
     d = open(fp, 'rb').read()

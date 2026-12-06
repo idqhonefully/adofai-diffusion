@@ -57,6 +57,12 @@ KEY_HOP = "hop_ms"
 KEY_SEP = "separation_model"
 KEY_HAS_VOCALS = "has_vocals"
 KEY_BPM_HINT = "bpm_hint"
+#: ★ 2026-12-03：真实 BPM（≠ `bpm_hint`）。「整齐谱面」用 1/2 或 1/4 速生成待吸附谱面，
+#: 写回的 `bpm_hint` 是**降速后**的生成 BPM，真实 BPM 另存这一项，重复点按钮才不会越算越偏。
+KEY_REAL_BPM = "real_bpm"
+#: ★ 2026-12-03：这份 JSON 是「整齐谱面」产物时，记着它**原始采点**那份 JSON 的路径。
+#: 再点一次按钮要回到原始采点重算 —— 拿整理过的结果再吸一遍会在半格处摇摆（实测偏 7.5°）。
+KEY_TIDY_SRC = "tidy_source_json"
 KEY_STEMS = "stems"
 STEM_SEC = "onsets_sec"
 STEM_FRAME = "onsets_frame"
@@ -359,6 +365,8 @@ def read_stem_json(path: str):
         "separation_model": _str(obj.get(KEY_SEP)),
         "has_vocals": has_voc_note,
         "bpm_hint": bpm_hint,
+        "real_bpm": _as_num(obj.get(KEY_REAL_BPM)) or 0.0,
+        "tidy_source_json": _str(obj.get(KEY_TIDY_SRC)),
         "n_stems": len(stems), "n_live": len(live), "n_points": total,
         "stems": [s.info() for s in stems],
     }

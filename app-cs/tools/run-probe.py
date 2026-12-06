@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """起 C# 壳 → 等几秒 → 读日志 → 收尸。
 
 沙箱里没有桌面会话，起不了真窗口，所以这个探针只回答一个问题：
@@ -21,14 +20,13 @@ import subprocess
 import sys
 import time
 
-HOST = os.environ.get("DOTNET_HOST", "dotnet")
-_ROOT = os.environ.get("ADOFAI_STUDIO_ROOT", r"<REPO>")
-DEBUG_DIR = os.path.join(_ROOT, "app-cs", "out", "Debug", "net10.0-windows")
-PUBLISH_EXE = os.path.join(_ROOT, "app-cs", "out", "Release", "net10.0-windows",
-                           "win-x64", "publish", "AdofaiStudio.exe")
+HOST = r"D:\dotnet\sdk10\dotnet.exe"
+DEBUG_DIR = r"D:\adofai-studio\app-cs\out\Debug\net10.0-windows"
+PUBLISH_EXE = (r"D:\adofai-studio\app-cs\out\Release\net10.0-windows"
+               r"\win-x64\publish\AdofaiStudio.exe")
 DLL = os.path.join(DEBUG_DIR, "AdofaiStudio.dll")
 EXE = os.path.join(DEBUG_DIR, "AdofaiStudio.exe")
-LOG = os.path.join(_ROOT, "app-cs", "logs", "app.log")
+LOG = r"D:\adofai-studio\app-cs\logs\app.log"
 
 USE_PUBLISH = "--publish" in sys.argv
 USE_EXE = "--exe" in sys.argv or USE_PUBLISH
@@ -58,7 +56,7 @@ def main():
         env.pop("DOTNET_ROOT_X64", None)
         cmd, cwd = [PUBLISH_EXE], os.path.dirname(PUBLISH_EXE)
     else:
-        env["DOTNET_ROOT"] = r"<SDK>\sdk10"
+        env["DOTNET_ROOT"] = r"D:\dotnet\sdk10"
         cmd = [EXE] if USE_EXE else [HOST, DLL]
         cwd = os.path.dirname(EXE)
     env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"

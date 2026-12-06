@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """wininteract-probe.py —— 拿真鼠标点这个壳，验证三件事（不靠猜、不靠"我觉得应该行"）。
 
   ① **Snap Layouts 那条路通不通**：系统要弹悬停面板，前提是窗口对最大化按钮那块矩形
@@ -14,7 +13,7 @@
    全在"缩放后的虚拟坐标系"里工作：150% 缩放下窗口 1560 会报成 1560（实际 2340），
    算出来的鼠标位置直接飘到窗口外 —— 第一版就栽在这，测出来"命中测试 0 次"是假结论。
 
-用法：<REPO>/python313/python.exe app-cs/tools/wininteract-probe.py [--no-click]
+用法：D:/adofai-studio/python313/python.exe app-cs/tools/wininteract-probe.py [--no-click]
 前置：壳要开着。
 """
 import ctypes
@@ -29,7 +28,7 @@ try:
 except Exception:
     user32.SetProcessDPIAware()
 
-LOG = r"<REPO>\app-cs\logs\app.log"
+LOG = r"D:\adofai-studio\app-cs\logs\app.log"
 TITLE = "ADOFAI Studio"
 NO_CLICK = "--no-click" in sys.argv
 

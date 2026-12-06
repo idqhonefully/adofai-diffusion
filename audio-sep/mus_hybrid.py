@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """mus_hybrid.py —— MuScriptor 的 CPU+GPU 混合推理运行器（只给 large 档用）

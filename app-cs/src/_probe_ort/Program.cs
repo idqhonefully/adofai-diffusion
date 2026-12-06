@@ -1,4 +1,3 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System; using System.Reflection; using System.Linq;
 class P {
     static void Main() {

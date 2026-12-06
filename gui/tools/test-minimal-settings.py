@@ -19,7 +19,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))          # <REPO>
+ROOT = os.path.dirname(os.path.dirname(HERE))          # D:/adofai-studio
 # ★ 默认测我们自己的工作副本；`MINSET_ROOT=<某份 core 的父目录>` 可以指到**交付出去的那份**
 #   （给Adofai-Chart-Generator的最小补丁包就是这么自证的：用他包里的文件跑同一套断言）。
 PKG = os.environ.get("MINSET_ROOT") or os.path.join(ROOT, "chartgen")

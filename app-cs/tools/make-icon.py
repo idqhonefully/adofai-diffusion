@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """make-icon.py —— 把 gui/icon.ico 那张 256 单尺寸大图重打包成多尺寸 .ico。
 
 为什么要重打包：原图只有一张 256×256（还是 PNG 压的，2.8 MB），Windows 任务栏要的是
@@ -10,7 +9,7 @@
 
 用法：
   python313/python.exe app-cs/tools/make-icon.py [源.ico] [目标.ico]
-  默认 源=<REPO>/gui/icon.ico  目标=<REPO>/app-cs/src/AdofaiStudio.App/app.ico
+  默认 源=D:/adofai-studio/gui/icon.ico  目标=D:/adofai-studio/app-cs/src/AdofaiStudio.App/app.ico
 """
 import os
 import struct
@@ -19,8 +18,8 @@ import zlib
 
 SIZES = [16, 24, 32, 48, 64, 128, 256]
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else r"<REPO>/gui/icon.ico"
-DST = sys.argv[2] if len(sys.argv) > 2 else r"<REPO>/app-cs/src/AdofaiStudio.App/app.ico"
+SRC = sys.argv[1] if len(sys.argv) > 1 else r"D:/adofai-studio/gui/icon.ico"
+DST = sys.argv[2] if len(sys.argv) > 2 else r"D:/adofai-studio/app-cs/src/AdofaiStudio.App/app.ico"
 
 
 # --------------------------------------------------------------------- PNG 解码

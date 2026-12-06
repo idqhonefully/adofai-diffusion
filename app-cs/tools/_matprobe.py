@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """材质档位对界面到底有没有可见影响 —— 跨进程改窗口属性 + 屏幕像素对账。
 

@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """实验：哪种"把窗口弄到前台"的手法在当前环境下真的有效。"""
 import ctypes
 import ctypes.wintypes as wt

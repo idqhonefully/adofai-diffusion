@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """verify_osn1_long.py — 「多长音频都得能输入进去」专项验证（纯 venv / 零 torch）
 
 针对主人 9-23 的要求：不要固定音频时长。

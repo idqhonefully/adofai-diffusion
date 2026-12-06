@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """winbar-probe.py —— 标题栏（顶部状态栏）该有的三种 Windows 行为，一个一个真鼠标验。
 
 验什么：
@@ -12,7 +11,7 @@
 为什么要单独一个探针：这三条都**必须动真鼠标**。用 CDP 或 JS 派发的事件进不了
 系统的非客户区循环，"看起来动了"和"窗口真的动了"是两回事。
 
-用法：<REPO>/python313/python.exe app-cs/tools/winbar-probe.py
+用法：D:/adofai-studio/python313/python.exe app-cs/tools/winbar-probe.py
 前置：壳开着即可（不需要调试口）。
 """
 import ctypes

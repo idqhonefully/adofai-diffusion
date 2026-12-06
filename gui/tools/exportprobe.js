@@ -21,12 +21,12 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8896/workbench/index.html';
-const SAMPLE = process.argv[3] || '<REPO>\\chartgen\\samples\\Automaton_Waltz.mid';
-const OUTDIR = process.argv[4] || '<REPO>\\output\\.tmp\\exportprobe';
-const CHROME = process.env.EXPORT_CHROME || 'chrome';
-const WRITER_PY = process.env.EXPORT_WRITER || '<REPO>\\chartgen\\core\\writer.py';
+const SAMPLE = process.argv[3] || 'D:\\adofai-studio\\chartgen\\samples\\Automaton_Waltz.mid';
+const OUTDIR = process.argv[4] || 'D:\\adofai-studio\\output\\.tmp\\exportprobe';
+const CHROME = process.env.EXPORT_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
+const WRITER_PY = process.env.EXPORT_WRITER || 'D:\\adofai-studio\\chartgen\\core\\writer.py';
 const PORT = 9341;
-const UDD = '<REPO>\\output\\.tmp\\exportprobe-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\exportprobe-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

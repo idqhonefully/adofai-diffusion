@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """mus_ort_cli.py - MuScriptor 转谱的 ONNX 推理外包给 C# AdofaiOrt（常驻子进程）。
 
 为什么要"常驻"（与 ort_cli_shim.py 的关键差别）:

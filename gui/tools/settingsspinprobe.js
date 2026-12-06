@@ -1,5 +1,5 @@
 // settingsspinprobe.js —— 验证「设置图标转圈」+「回弹更深更慢」
-// 自起静态服务 + 无头 Chromium(CDP) + WebSocket 跑 Runtime.evaluate。
+// 自起静态服务 + 无头 Supermium(CDP) + WebSocket 跑 Runtime.evaluate。
 // 用法：node tools/settingsspinprobe.js
 const { spawn } = require('child_process');
 const http = require('http');
@@ -7,11 +7,11 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8797;
 const CDP = 9347;
-const CHROME = 'chrome';
-const UDD = '<REPO>\\output\\.tmp\\settingsspinprobe-profile';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\settingsspinprobe-profile';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));

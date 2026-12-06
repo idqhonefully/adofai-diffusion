@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """把壳窗口挪进屏幕可见区并改尺寸（真机留证专用）。

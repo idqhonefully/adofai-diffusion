@@ -12,14 +12,14 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8896/index.html';
-const CHROME = process.argv[3] || 'chrome';
-const OUT = process.argv[4] || '<REPO>\\output\\logs\\navgeom';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\navgeom';
 /* 第 5 个参数 = 垫底色。这个页面**自己不带底色**（侧栏/外框都靠 DWM 材质当底），
    headless 里没有材质 ⇒ 默认白底，跟主人实际看到的深色完全两样。
    要出"能跟主人截图对照"的留证图，就给一个材质基色（实测 #0E1116 那档）。 */
 const BACKDROP = process.argv[5] || '';
 const PORT = 9337;
-const UDD = '<REPO>\\output\\.tmp\\navgeom-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\navgeom-profile';
 const DSF = 1.5;                       // 主人那台是 150% 缩放，截图对齐它
 const W = 1100, H = 760;
 

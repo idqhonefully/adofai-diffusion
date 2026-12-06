@@ -2,7 +2,7 @@
 # 判据：裁区内每行找与背景角像素色差>阈值的墨迹像素，记首/末墨迹行 → 纵向跨度。
 # 若修复生效（overflow:hidden），旋转中跨度应与静止相近（都≈齿轮本身尺寸），不再撑到对角线。
 import sys, os
-sys.path.insert(0, r'<REPO>\gui\tools')
+sys.path.insert(0, r'D:\adofai-studio\gui\tools')
 from pngprobe import load_png
 
 CX0, CY0, W, H = 2, 492, 48, 48   # 与 spinclip_probe 一致的裁区
@@ -32,8 +32,8 @@ def span(png):
     return dict(bg=bg, first=first, last=last, span=span_px, midRow=mid,
                 topPct=round(100*first/H), botPct=round(100*last/H))
 
-rest = span(r'<REPO>\output\.tmp\spinclip_rest.png')
-mid  = span(r'<REPO>\output\.tmp\spinclip_mid.png')
+rest = span(r'D:\adofai-studio\output\.tmp\spinclip_rest.png')
+mid  = span(r'D:\adofai-studio\output\.tmp\spinclip_mid.png')
 print('裁区 48x48 (y 492..540)，图标盒 22px (y 505..527)')
 print('背景角像素色:', rest['bg'])
 print()

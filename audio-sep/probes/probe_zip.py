@@ -1,6 +1,5 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 import zipfile, struct, sys
-ckpt = r"<DATA>\model.ckpt"
+ckpt = r"D:\last_bak\OSU_model\model.ckpt"
 print("file size:", __import__('os').path.getsize(ckpt), flush=True)
 try:
     z = zipfile.ZipFile(ckpt, 'r')

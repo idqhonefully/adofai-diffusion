@@ -10,10 +10,10 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/workbench/index.html';
-const CHROME = process.argv[3] || 'chrome';
-const OUT = process.argv[4] || '<REPO>\\output\\logs\\uishot';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\uishot';
 const PORT = 9334;
-const UDD = '<REPO>\\output\\.tmp\\uishot-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\uishot-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

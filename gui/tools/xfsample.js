@@ -1,6 +1,6 @@
 /* xfsample.js —— 逐帧量"切页残留"过渡（诊断用，非回归）。
  * 用法: node tools/xfsample.js <url> [outPrefix] [fromPage] [toPage]
- *   例: node tools/xfsample.js http://127.0.0.1:8766/index.html <REPO>/output/.tmp/shots/xf separate workbench
+ *   例: node tools/xfsample.js http://127.0.0.1:8766/index.html D:/adofai-studio/output/.tmp/shots/xf separate workbench
  *
  * 做两遍：
  *   ① 采样遍：页内 setInterval(16ms) 记录 active / leaving 两个 .page 的 computed style
@@ -12,12 +12,12 @@ const http = require('http');
 const fs = require('fs');
 
 const URL_ = process.argv[2];
-const PREFIX = (process.argv[3] || '<REPO>/output/.tmp/shots/xf').replace(/\\/g, '/');
+const PREFIX = (process.argv[3] || 'D:/adofai-studio/output/.tmp/shots/xf').replace(/\\/g, '/');
 const FROM = process.argv[4] || 'separate';
 const TO = process.argv[5] || 'workbench';
-const CHROME = process.argv[6] || 'chrome';
+const CHROME = process.argv[6] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9343;
-const UDD = '<REPO>\\output\\.tmp\\xfsample-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\xfsample-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

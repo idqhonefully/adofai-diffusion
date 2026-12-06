@@ -21,17 +21,17 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8896/workbench/index.html';
-const CHROME = process.argv[3] || 'chrome';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = Number(process.env.AVSRC_PORT || 9336);
-const UDD = process.env.AVSRC_UDD || '<REPO>\\output\\.tmp\\avsrc-profile';
+const UDD = process.env.AVSRC_UDD || 'D:\\adofai-studio\\output\\.tmp\\avsrc-profile';
 
 // ── 测试素材（都在本机真实存在，别用假路径冒充"存在"）──────────────────────
-const MIDI = '<REPO>\\output\\.work\\HyuN - Grin_1789901575\\HyuN - Grin_stems_combined.mid';
-const PROJ_WAV = '<REPO>\\output\\.work\\HyuN - Grin_1789901575\\job\\input.wav';
-const USER_MP3 = '<DESKTOP>\\HyuN - Grin.mp3';
-const GONE_MP3 = '<DESKTOP>\\__avsrcprobe_no_such_song__.mp3';
+const MIDI = 'D:\\adofai-studio\\output\\.work\\HyuN - Grin_1789901575\\HyuN - Grin_stems_combined.mid';
+const PROJ_WAV = 'D:\\adofai-studio\\output\\.work\\HyuN - Grin_1789901575\\job\\input.wav';
+const USER_MP3 = 'D:\\Users\\Windows\\Desktop\\HyuN - Grin.mp3';
+const GONE_MP3 = 'D:\\Users\\Windows\\Desktop\\__avsrcprobe_no_such_song__.mp3';
 // 负向用：**不是**我们流水线产物的一份 MIDI（同目录下没有 job/input.wav）
-const SAMPLE_MIDI = '<REPO>\\chartgen\\samples\\Automaton_Waltz.mid';
+const SAMPLE_MIDI = 'D:\\adofai-studio\\chartgen\\samples\\Automaton_Waltz.mid';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

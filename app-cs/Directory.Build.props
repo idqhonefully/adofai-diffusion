@@ -5,7 +5,7 @@
   <PropertyGroup>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)build\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
     <BaseOutputPath>$(MSBuildThisFileDirectory)out\</BaseOutputPath>
-    <RestorePackagesPath>$(MSBuildThisFileDirectory)..\.nuget-packages</RestorePackagesPath>
+    <RestorePackagesPath>D:\dotnet\.nuget-packages</RestorePackagesPath>
   </PropertyGroup>
 
 </Project>

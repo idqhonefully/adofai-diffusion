@@ -15,9 +15,9 @@ const fs = require('fs');
 
 const URL_ = process.argv[2];
 const EXPR = process.argv[3] || '';
-const CHROME = process.env.ADOFI_CHROME || 'chrome';
+const CHROME = process.env.ADOFI_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9339;
-const UDD = '<REPO>\\output\\.tmp\\jsdiag-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\jsdiag-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

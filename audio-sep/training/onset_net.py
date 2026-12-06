@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """onset_net.py — 踩点神经网络 (OnsetNet)
 
 架构：2D 卷积(在 频率×时间 上提特征, 仅对频率维池化以保留时间分辨率)

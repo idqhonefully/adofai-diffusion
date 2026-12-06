@@ -425,6 +425,7 @@
   .nav[data-page="train"]{--nav-accent:#F87171;} .nav[data-page="train"].active{background:rgba(248,113,113,0.16);}
   .nav[data-page="envcheck"]{--nav-accent:#38BDF8;} .nav[data-page="envcheck"].active{background:rgba(56,189,248,0.16);}
   .nav[data-page="modelshop"]{--nav-accent:#FB923C;} .nav[data-page="modelshop"].active{background:rgba(251,146,60,0.16);}
+  .nav[data-page="support"]{--nav-accent:#FB7185;} .nav[data-page="support"].active{background:rgba(251,113,133,0.16);}
   /* ★ 2026-09-22 删除 `#sidebar .foot{...}`（侧栏底部那行"就绪"）。
      两个理由：① 它带着 margin-top:auto，和 .nav-group.bottom 抢底部（见上方注释）；
      ② "就绪"是写死的死文案 —— 全项目搜 sideFoot 只有"读"没有"写"，永远停在"就绪"，
@@ -1172,6 +1173,17 @@
       transition-duration: .01ms !important;
     }
   }
+  /* ===== 支持开发者：赞助码圆角 + 明暗双图 =====
+     ★ 两张图都放 DOM，用 html[data-theme] 显隐：切主题即时生效，
+       不靠 JS 轮询、不碰 localStorage —— 属性由宿主注入，CSS 一处说了算。
+     ★ 直角改圆角：只裁显示框，不动图片文件本身（原图给别的场合还能用）。 */
+  .sponsor-card{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .sponsor-img{width:min(320px,72vw);height:auto;display:none;border-radius:16px;
+               border:1px solid var(--line-card);}
+  html[data-theme="dark"] .sponsor-dark,
+  html:not([data-theme="light"]) .sponsor-dark{display:block;}
+  html[data-theme="light"] .sponsor-light{display:block;}
+  .sponsor-hint{color:var(--text-dim);font-size:12px;line-height:1.6;text-align:center;}
 </style>
 <!-- Win11/Fluent 观感层：动效曲线、图标盒模型、滚动条、Reveal 高亮、材质过场。
      ★ 必须放在上面那份内联样式**之后** —— 两边同为作者样式，同优先级时后者胜出，
@@ -1217,6 +1229,7 @@
       <div class="nav-group bottom">
         <div class="nav shell-reveal" data-page="settings" data-ico="settings"><span class="lbl">设置</span></div>
         <div class="nav shell-reveal" data-page="about" data-ico="info"><span class="lbl">关于</span></div>
+        <div class="nav shell-reveal" data-page="support" data-ico="heart"><span class="lbl">支持开发者</span></div>
       </div>
     </div>
 
@@ -1611,6 +1624,19 @@
           </div>
         </div>
       </section>
+
+      <!-- ⑩ 支持开发者 -->
+      <section class="page" id="page-support">
+        <div class="page-head">支持开发者</div>
+        <div class="page-sub">如果这个程序帮你省了时间，欢迎请作者喝杯咖啡。</div>
+        <div class="card sponsor-card">
+          <!-- 深色模式 → 黑底白色码；浅色模式 → 白底黑色码。纯 CSS 按 html[data-theme] 切换，
+               不写 JS、不读 localStorage —— 宿主把主题写进 <html> 属性，CSS 自动生效。 -->
+          <img class="sponsor-img sponsor-dark" src="sponsor-dark.png" alt="赞助码（深色）" draggable="false">
+          <img class="sponsor-img sponsor-light" src="sponsor-light.jpg" alt="赞助码（浅色）" draggable="false">
+          <div class="sponsor-hint">扫码支持 · 金额随意</div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1998,7 +2024,6 @@
     b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
   });
   setMode("osn1");   // 默认 OSN1
-
   // ★ 2026-09-28：Expander（展开/收起）开关 —— 「三种采点方式怎么选」
   //   点 .exp-head 翻转 #pickHelp 的 .open，并同步 aria-expanded（无障碍）。
   //   展开/收起的 0fr⇄1fr 高度补间 + chevron 旋转由 CSS 负责，这里只切状态类。

@@ -1,6 +1,5 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 import torch
-ckpt=r"<DATA>\model.ckpt"
+ckpt=r"D:\last_bak\OSU_model\model.ckpt"
 o=torch.load(ckpt, map_location="cpu", mmap=True, weights_only=False)
 sd=o['state_dict']
 keys=list(sd.keys())

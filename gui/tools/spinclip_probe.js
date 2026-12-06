@@ -2,19 +2,19 @@
 //   1) 报告设置 .ico 的计算样式 overflow（修复后应为 hidden）
 //   2) 截「静止」与「旋转到包围盒最大(~45°)」两张全窗图
 //   3) 按图标中心裁出 48x48 放大 6x 的两张小图，交给 pngprobe 出字符画 + 给人看
-// 自起静态服务 + 无头 Chromium(CDP)。用法：node tools/spinclip_probe.js
+// 自起静态服务 + 无头 Supermium(CDP)。用法：node tools/spinclip_probe.js
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8795;
 const CDP = 9345;
-const CHROME = 'chrome';
-const UDD = '<REPO>\\output\\.tmp\\spinclip-profile';
-const OUT = '<REPO>\\output\\.tmp';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\spinclip-profile';
+const OUT = 'D:\\adofai-studio\\output\\.tmp';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const b64 = (s) => Buffer.from(s, 'base64');

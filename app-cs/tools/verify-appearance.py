@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """verify-appearance.py —— 真机端到端验收（跑 **主人双击的那一份** = publish 自包含版）
 
@@ -39,7 +38,7 @@ import subprocess
 import sys
 import time
 
-ROOT = r"<REPO>"
+ROOT = r"D:\adofai-studio"
 PY = os.path.join(ROOT, "python313", "python.exe")
 PUB = os.path.join(ROOT, r"app-cs\out\Release\net10.0-windows\win-x64\publish")
 EXE = os.path.join(PUB, "AdofaiStudio.exe")
@@ -49,7 +48,7 @@ SHOT = os.path.join(ROOT, "app-cs", "tools", "shellshot.py")
 PNGPROBE = os.path.join(ROOT, "gui", "tools", "pngprobe.py")
 CDP = os.path.join(ROOT, "app-cs", "tools", "shellcdp.mjs")
 OUT = os.path.join(ROOT, "output", "logs", "appearance")
-NODE = r"~\.workbuddy\binaries\node\versions\22.22.2-3\node.exe"
+NODE = r"C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-3\node.exe"
 TITLE = "ADOFAI Studio"
 
 DARK_BASE = (14, 17, 22)      # #0E1116

@@ -1,4 +1,3 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 using System.Diagnostics;
 using System.IO;
 using System.Net;

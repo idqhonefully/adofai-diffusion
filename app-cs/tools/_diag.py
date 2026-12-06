@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """诊断：壳进程还活着，但网关端口没监听 —— 到底卡在哪一步？
 
 看三件事：

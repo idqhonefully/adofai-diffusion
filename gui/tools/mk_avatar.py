@@ -13,7 +13,7 @@
 输出**同时写两棵树**（dev 树 + 便携包树），因为跑着的程序是从包里 serve 的。
 
 用法：
-  <REPO>/audio-sep/runtime/python.exe gui/tools/mk_avatar.py
+  A:/adofai-studio/audio-sep/runtime/python.exe gui/tools/mk_avatar.py
   # 换头像：把新图放进 SRC_DIR（同名即可），重跑本脚本，重启程序。
 """
 import os
@@ -24,8 +24,8 @@ import zlib
 
 import numpy as np
 
-FF = r"<REPO>\audio-sep\ffmpeg\ffmpeg.exe"
-SRC_DIR = r"<DESKTOP>\pict"
+FF = r"A:\adofai-studio\audio-sep\ffmpeg\ffmpeg.exe"
+SRC_DIR = r"D:\Users\Windows\Desktop\pict"
 
 SIZE = 64          # 2 倍于 GitHub 的 32px 显示尺寸 —— 高分屏下不糊
 
@@ -35,10 +35,10 @@ JOBS = [
     ("iDQhonefully.jpg", "avatar-idq.png"),
 ]
 
-# 两棵树的 gui/ 目录：改完两边一起落，缺一不可（用环境变量指定自己的目录）
+# 两棵树的 gui/ 目录：改完两边一起落，缺一不可
 OUT_DIRS = [
-    os.path.join(os.environ.get("ADOFAI_STUDIO_ROOT", r"<REPO>"), "gui"),
-    os.path.join(os.environ.get("ADOFAI_PKG_ROOT", r"<PKG>"), "gui"),
+    r"A:\adofai-studio\gui",
+    r"D:\adofai-studio_C\gui",
 ]
 
 

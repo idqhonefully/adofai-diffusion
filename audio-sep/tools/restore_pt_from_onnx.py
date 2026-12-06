@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """从 onset_net.onnx（云端原件）反推出 PyTorch state_dict，救回被覆盖的 .pt 权重。
 

@@ -1,4 +1,3 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 ﻿using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -425,7 +424,7 @@ public partial class MainWindow : Window
     ///
     /// 为什么需要它：壳里的页面跑在 WebView2 里，**从外面看不见 DOM**。以前要确认
     /// "这个坐标上到底是哪个元素""这条消息页面到底发没发"，只能靠改页面加日志再赌一把，
-    /// 或者用另一个 Chromium 内核浏览器另开一份"像但不是同一份"的页面去推测 —— 两者都会给出*看起来*
+    /// 或者用 Supermium 另开一份"像但不是同一份"的页面去推测 —— 两者都会给出*看起来*
     /// 像结论的东西。开了这个口就能用 CDP 直接问壳里那一份，是"测的"和"给的"同一份字节。
     ///
     /// 🔴 默认关闭是故意的：调试端口等于给本机任意进程开一个"操控你这个窗口"的后门，
@@ -1593,6 +1592,10 @@ public partial class MainWindow : Window
         if (bpm is <= 0) bpm = null;
         var mode = msg.TryGetProperty("mode", out var mo) ? mo.GetString() : "muscriptor";
         if (mode != "osn1") mode = "muscriptor";
+        // 生成页「Twirl 数量」三档：0 不用 / 1 正常（默认）/ 2 大量（2026-12-03）
+        var twirl = msg.TryGetProperty("twirl", out var tw) && tw.ValueKind == JsonValueKind.Number
+            ? (int)Math.Round(tw.GetDouble()) : 1;
+        if (twirl < 0 || twirl > 2) twirl = 1;
         if (string.IsNullOrEmpty(audio) || !File.Exists(audio))
         {
             PostToWeb(new { type = "generated", ok = false, msg = "请先选择有效的音乐文件" });
@@ -1618,6 +1621,8 @@ public partial class MainWindow : Window
             args.Append(" --bpm ").Append(bpm.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (mode == "osn1")
             args.Append(" --mode osn1");
+        if (twirl != 1)
+            args.Append(" --twirl ").Append(twirl.ToString(System.Globalization.CultureInfo.InvariantCulture));
         args.Append(" --port ").Append(Paths.SidecarPort);
 
         var psi = new ProcessStartInfo(py, args.ToString())

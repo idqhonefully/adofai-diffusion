@@ -6,10 +6,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8798; const CDP = 9348;
-const CHROME = 'chrome';
-const UDD = '<REPO>\\output\\.tmp\\gearbox-profile';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\gearbox-profile';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function serve(){return new Promise(res=>{const s=http.createServer((q,s2)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){s2.writeHead(404);s2.end();return;}s2.writeHead(200,{'Content-Type':'text/html'});s2.end(b);});});s.listen(PORT,()=>res(s));});}
 const get=(pp)=>new Promise((res,rej)=>{http.get({host:'127.0.0.1',port:CDP,path:pp},r=>{let b='';r.on('data',c=>b+=c);r.on('end',()=>res(b));}).on('error',rej);});

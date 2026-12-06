@@ -276,6 +276,11 @@ FIELDS: list[dict] = [
                "背后没有音的砖会多出来（这首 65 块），十六分音会变成小角度拐弯。\n"
                "时刻不受影响：每块砖落到音头上的时间误差实测 0.00ms。",
        scope="ui", schedule=False),
+    _f("twirl_force", "solve", "Twirl 数量", "combo", default=1,
+       options=_opts(("完全不使用", "正常数量", "大量放置"), (0, 1, 2)),
+       help="生成页三档开关。大量放置必须同时关掉「角度回正」，"
+            "否则回正会把上百个 Twirl 压回 1 个（2026-12-03 实测 559→1）。"
+            "完全不使用 = 0 个；正常数量 = 现有行为；大量放置 = 每格交替翻转"),
     _f("twirl_index", "solve", "Twirl 策略", "combo", default=0,
        target="SolveParams.twirl_mode",
        options=_opts(TWIRL_LABELS, (0, 1, 2, 3)),

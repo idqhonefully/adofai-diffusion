@@ -2,7 +2,7 @@
 # hidden < visible ⇒ 齿轮被裁框切掉了一部分（用户看到的"变形/切掉"）
 # hidden ≈ visible ⇒ 没被切
 import glob, os, struct, zlib
-OUT=r'<REPO>\output\.tmp\spinclipv'
+OUT=r'D:\adofai-studio\output\.tmp\spinclipv'
 def read_png(fp):
     d=open(fp,'rb').read(); assert d[:8]==b'\x89PNG\r\n\x1a\n'
     pos=8; W=H=ct=None; idat=b''

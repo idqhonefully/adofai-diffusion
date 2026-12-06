@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """export_osn1_onnx.py —— 把训练好的 OnsetNet 权重（.pt）导成推理用的 ONNX。
 

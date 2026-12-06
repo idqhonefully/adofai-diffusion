@@ -1,16 +1,16 @@
 // settingsbounceprobe.js —— 验证「设置图标已撤掉旋转、与其它按钮同构、按下回弹一致」
-// 自起静态服务 + 无头 Chromium(CDP)。用法：node tools/settingsbounceprobe.js
+// 自起静态服务 + 无头 Supermium(CDP)。用法：node tools/settingsbounceprobe.js
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8798;
 const CDP = 9348;
-const CHROME = 'chrome';
-const UDD = '<REPO>\\output\\.tmp\\settingsbounceprobe-profile';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\settingsbounceprobe-profile';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 

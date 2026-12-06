@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python3
 """shellguard.py —— publish 前的守卫：谁在跑壳？现在能不能 publish？该收哪些测试实例？
 

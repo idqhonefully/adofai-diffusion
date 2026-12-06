@@ -18,10 +18,10 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/studio-skin/index.html';
-const CHROME = process.argv[3] || 'chrome';
-const OUT = process.argv[4] || '<REPO>\\output\\logs\\layoutshot';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\layoutshot';
 const PORT = 9336;
-const UDD = '<REPO>\\output\\.tmp\\layoutcheck-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\layoutcheck-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

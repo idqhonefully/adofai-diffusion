@@ -55,11 +55,11 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8817;
 const CDP = 9357;
-const CHROME = process.argv[2] || 'chrome';
-const OUT = '<REPO>\\output\\logs\\stepfold';
+const CHROME = process.argv[2] || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = 'D:\\adofai-studio\\output\\logs\\stepfold';
 const DSF = 1.5;
 const W = 1280, H = 820;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -107,7 +107,7 @@ function serve() {
   const child = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--mute-audio', '--remote-debugging-port=' + CDP,
-    '--user-data-dir=<REPO>\\output\\.tmp\\stepfold-profile',
+    '--user-data-dir=D:\\adofai-studio\\output\\.tmp\\stepfold-profile',
     '--window-size=' + W + ',' + H, 'about:blank',
   ], { stdio: 'ignore', windowsHide: true });
 

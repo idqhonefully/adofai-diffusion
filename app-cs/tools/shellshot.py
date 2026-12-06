@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """抓壳窗口的**真实画面**（含非客户区 —— 标题栏、系统按钮都在里面）。

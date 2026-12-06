@@ -567,6 +567,15 @@ class Handler(BaseHTTPRequestHandler):
             out = s.rebuild(body.get("state") or {})
             out["elapsed_ms"] = (time.perf_counter() - t0) * 1000.0
             return self._json(out)
+        if path == "/api/tidy":
+            # 整齐谱面：降速生成已完成 → 吸15° → 反解 → 写回时间戳 JSON
+            d = body.get("dir")
+            bpm = body.get("bpm")
+            real = body.get("real_bpm")
+            if not d:
+                raise BadRequest("缺少导出目录")
+            return self._json(s.tidy(body.get("state") or {}, float(bpm or 0), d,
+                                     real_bpm=float(real or 0) or None))
         if path == "/api/cap_times":
             return self._json({"ok": True, "cap": s.cap_times(body.get("state") or {})})
         if path == "/api/beat_grid":

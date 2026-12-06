@@ -1310,6 +1310,81 @@ def to_stemjson_osn1(audio_path, work_dir=None, on_log=None, on_stage=None,
             "work_dir": work_dir, "stems": stems_map, "failed": []}
 
 
+# ----------------------------------------------------------- 整齐谱面（15° 网格）
+def tidy_current(base_bpm, out_dir, state=None, timeout=180):
+    """对 sidecar 当前已生成的 chart 吸附 15° 并反解成整齐时间戳 JSON。
+    返回 {ok, json, n_onsets, n_tracks, off_median_deg, ...}。
+    """
+    return _http("POST", "/api/tidy",
+                 {"state": state or {}, "bpm": float(base_bpm), "dir": out_dir},
+                 timeout=timeout)
+
+
+def generate_tidy(audio_path, size="medium", state=None, work_dir=None,
+                  on_log=None, on_stage=None, mode="osn1"):
+    """整齐版 generate：转写 → 半BPM生成 → 吸附反解 → 恢复BPM重新生成。
+
+    后半段 load/derive/rebuild 的 state 口径与原路径一致（用户填的 BPM），
+    只把来源 JSON 换成整齐版 ⇒ 老行为逐位不变的保证落在「tidy 关」原路径上。
+    """
+    real_bpm = float((state or {}).get("base_bpm") or 0.0)
+    if real_bpm <= 0:
+        raise RuntimeError("整齐谱面需要你填基础 BPM")
+    # ① 转写：用用户填的 BPM 当 hint，拿原始时间戳
+    info = to_stemjson_osn1(audio_path, work_dir=work_dir, on_log=on_log,
+                            on_stage=on_stage, bpm_hint=real_bpm)
+    jp = info.get("json")
+    wd = info.get("work_dir") or os.path.dirname(os.path.abspath(jp))
+    os.makedirs(wd, exist_ok=True)
+
+    # ② 半 BPM load/derive/rebuild（sidecar 内存里的 chart 变成低噪声版）
+    if on_stage:
+        try:
+            on_stage(5, "整齐谱面", "半速生成 → 15° 吸附 → 反解 → 恢复原 BPM")
+        except Exception:
+            pass
+    lr = load(jp)
+    if not lr.get("ok"):
+        raise RuntimeError("整齐谱面 load 失败: %s" % lr.get("error"))
+    st_half = {"auto_bpm": False, "base_bpm": real_bpm / 2.0,
+               "fit_mode": lr.get("default_fit_mode") or "direct",
+               "denoise_on": lr.get("default_denoise_on", True),
+               "song": "tidy_work"}
+    if lr.get("default_tracks_checked"):
+        st_half["tracks_checked"] = lr["default_tracks_checked"]
+    st_half = derive(st_half).get("state", st_half)
+    rr = rebuild(st_half)
+    if not rr.get("ok"):
+        raise RuntimeError("整齐谱面半速生成失败: %s" % str(rr)[:300])
+
+    # ③ 吸附 + 反解 + 写回（sidecar 内 numpy 现成）
+    tr = tidy_current(real_bpm, wd, st_half)
+    if not tr.get("ok"):
+        raise RuntimeError("整齐谱面吸附失败: %s" % tr.get("error"))
+    if on_log:
+        try:
+            on_log("整齐谱面：%d 砖，%d 条轨写回，离格中位 %.3f°"
+                   % (tr.get("n_onsets", 0), tr.get("n_tracks", 0),
+                      float(tr.get("off_median_deg") or 0)))
+        except Exception:
+            pass
+
+    # ④ 用用户填的 BPM 重新 load/derive/rebuild（与 generate 后半段同口径）
+    tidy_json = tr["json"]
+    load_r = load(tidy_json)
+    if not load_r.get("ok"):
+        raise RuntimeError("整齐谱面最终 load 失败: %s" % load_r.get("error"))
+    st = dict(state or {})
+    st["auto_bpm"] = False
+    st["base_bpm"] = real_bpm
+    if "tracks_checked" not in st and load_r.get("default_tracks_checked"):
+        st["tracks_checked"] = load_r["default_tracks_checked"]
+    st = derive(st).get("state", st)
+    rebuild_r = rebuild(st)
+    info["json"] = tidy_json            # generated 回执指向整齐版时间戳
+    return rebuild_r, info, st
+
+
 # ----------------------------------------------------------- 串联：转谱 + 生成
 def generate(audio_path, size="medium", state=None, work_dir=None,
              on_log=None, on_stage=None, stem_timeout=3600,

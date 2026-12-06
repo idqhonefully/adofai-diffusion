@@ -9,7 +9,7 @@
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 
-const file = process.argv[2] || '<REPO>\\deliver\\workbench-skin\\main-process\\main.js';
+const file = process.argv[2] || 'D:\\adofai-studio\\deliver\\workbench-skin\\main-process\\main.js';
 const src = fs.readFileSync(file, 'utf8');
 
 function grab(name) {

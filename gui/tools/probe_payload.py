@@ -1,8 +1,8 @@
 import sys, json, urllib.request
-sys.path.insert(0, r'<REPO>\gui')
+sys.path.insert(0, r'D:\adofai-studio\gui')
 import backend
 backend.start()
-midi = r'<REPO>\output\.work\FallenEra_1789790176\FallenEra_stems_combined.mid'
+midi = r'D:\adofai-studio\output\.work\FallenEra_1789790176\FallenEra_stems_combined.mid'
 
 def post(path, body):
     req = urllib.request.Request(

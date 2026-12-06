@@ -28,10 +28,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const CHROME = process.argv[2] || 'chrome';
+const CHROME = process.argv[2] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9337;
-const UDD = '<REPO>\\output\\.tmp\\iconfontcheck-profile';
-const OUTDIR = '<REPO>\\output\\.tmp';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\iconfontcheck-profile';
+const OUTDIR = 'D:\\adofai-studio\\output\\.tmp';
 const SHELL_UI = path.join(__dirname, '..', 'shell-ui.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

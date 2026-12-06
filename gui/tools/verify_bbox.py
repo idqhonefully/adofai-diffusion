@@ -10,10 +10,10 @@
 #   · visible 轮：若各角度 bbox 明显变化 ⇒ 墨迹没居中，绕盒心旋转时在"扫圈"（视觉忽大忽小/偏移）
 #                 若各角度 bbox 几乎不变 ⇒ 齿轮本身是圆的，旋转不会改变轮廓 ⇒ 根本不需要裁框
 import json, os, sys
-sys.path.insert(0, r'<REPO>\gui\tools')
+sys.path.insert(0, r'D:\adofai-studio\gui\tools')
 from pngprobe import load_png
 
-D = r'<REPO>\output\.tmp\spinbbox'
+D = r'D:\adofai-studio\output\.tmp\spinbbox'
 meta = json.load(open(os.path.join(D, 'meta.json'), encoding='utf-8'))
 clip = meta['clip']; box = meta['meta']['box']; S = clip['scale']
 

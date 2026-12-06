@@ -7,7 +7,7 @@
  * 用法：
  *   node tools/uicheck.js [url] [chrome.exe]
  *   默认 url = http://127.0.0.1:8766/workbench/index.html
- *   默认 chrome = chrome（本机唯一 Chromium 内核浏览器）
+ *   默认 chrome = E:\Program Files\Supermium\chrome.exe（本机唯一 Chromium 内核浏览器）
  * 输出：逐条 PASS/FAIL + 页面里的 JS 异常（Runtime.exceptionThrown / Log error）。
  * ============================================================================
  */
@@ -17,9 +17,9 @@ const fs = require('fs');
 const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/workbench/index.html';
-const CHROME = process.argv[3] || 'chrome';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9333;
-const UDD = process.env.UICHECK_UDD || '<REPO>\\output\\.tmp\\uicheck-profile';
+const UDD = process.env.UICHECK_UDD || 'D:\\adofai-studio\\output\\.tmp\\uicheck-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

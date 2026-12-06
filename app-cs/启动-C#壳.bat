@@ -6,10 +6,9 @@ title ADOFAI Studio (C# 壳)
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
 
-rem ---- .NET 10 SDK：优先 PATH 里的 dotnet，其次环境变量 DOTNET_ROOT ----
-set "DOTNET_HOST="
-where dotnet >nul 2>&1 && set "DOTNET_HOST=dotnet"
-if not defined DOTNET_HOST if defined DOTNET_ROOT if exist "%DOTNET_ROOT%\dotnet.exe" set "DOTNET_HOST=%DOTNET_ROOT%\dotnet.exe"
+rem ---- D 盘那套 .NET（与 C 盘的系统运行时完全隔离）----
+set "DOTNET_ROOT=D:\dotnet\sdk10"
+set "DOTNET_HOST=D:\dotnet\sdk10\dotnet.exe"
 
 set "SELF=%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiStudio.exe"
 set "DEV=%ROOT%out\Debug\net10.0-windows\AdofaiStudio.exe"
@@ -43,16 +42,15 @@ if not exist "%DEVDLL%" if exist "%SELF%" goto :runself
 if not exist "%DEVDLL%" goto :nobuild
 if not exist "%DOTNET_HOST%" (
   echo.
-  echo [错误] 找不到 dotnet 命令
-  echo         开发版需要 .NET 10 SDK（装到 PATH，或设 DOTNET_ROOT 指向它）。
-  echo         或改用自包含版：
+  echo [错误] 找不到 D:\dotnet\sdk10\dotnet.exe
+  echo         开发版需要它；或改用自包含版：
   echo         dotnet publish -c Release -r win-x64 --self-contained true
   echo.
   pause
   exit /b 2
 )
 echo [启动] 开发版  （%DEVTIME%，比自包含版新^）
-echo        需要 .NET 10 SDK
+echo        需要 D:\dotnet\sdk10
 echo        如果窗口一闪而过，看日志：%ROOT%logs\app.log
 echo.
 "%DOTNET_HOST%" "%DEVDLL%"
@@ -72,7 +70,7 @@ echo [错误] 还没编译过，找不到可执行文件。
 echo.
 echo   编译命令：
 echo     cd /d "%ROOT%src\AdofaiStudio.App"
-echo     dotnet publish -c Release -r win-x64 --self-contained true
+echo     D:\dotnet\sdk10\dotnet.exe publish -c Release -r win-x64 --self-contained true
 echo.
 pause
 exit /b 1
@@ -97,7 +95,7 @@ echo 两个构建：
 echo   自包含版 %SELF%
 echo             ^(自带运行时，拷到别的机器也能跑^)
 echo   开发版   %DEV%
-echo             ^(需 .NET 10 SDK^)
+echo             ^(需 D:\dotnet\sdk10^)
 echo.
 echo 挑哪一份：按文件时间跑**更新的那个** —— 免得改了代码却跑着旧发布版。
 echo.

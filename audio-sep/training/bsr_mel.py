@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """bsr_mel.py — 训练端读取 BSR 7 通道 mel；没有缓存时**现场分离算一份**。
 

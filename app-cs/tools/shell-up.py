@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """把 C# 壳拉起来并**保持存活**，等网关与 sidecar 都就绪后返回。
 
 和 run-probe.py 的区别：这个探针**不收尸**，因为接力棒要交给 node 探针
@@ -14,8 +13,8 @@ import time
 import urllib.error
 import urllib.request
 
-EXE = r"<REPO>\app-cs\out\Debug\net10.0-windows\AdofaiStudio.exe"
-LOG = r"<REPO>\app-cs\logs\app.log"
+EXE = r"D:\adofai-studio\app-cs\out\Debug\net10.0-windows\AdofaiStudio.exe"
+LOG = r"D:\adofai-studio\app-cs\logs\app.log"
 
 WAIT = int(sys.argv[1]) if len(sys.argv) > 1 else 90
 
@@ -43,7 +42,7 @@ def main():
                 print("⚠ 端口 %d 已被占用: %s" % (port, line.strip()))
 
     env = os.environ.copy()
-    # DOTNET_ROOT 若已在环境里会随 copy 带过去；没设就不动，让 dotnet 按 PATH 自己找
+    env["DOTNET_ROOT"] = r"D:\dotnet\sdk10"
     print("启动:", EXE)
     p = subprocess.Popen([EXE], cwd=os.path.dirname(EXE), env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """
 timing_engine.py — ADOFAI 计时的唯一真理源（忠实移植自 SharpFAI LevelUtils.GetNoteTimes）
 

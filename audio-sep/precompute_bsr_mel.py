@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 # -*- coding: utf-8 -*-
 """precompute_bsr_mel.py — 用【原版 BS-Roformer (PyTorch + CUDA)】离线分离训练歌，
 预计算 OnsetNet 训练用的 7 通道 mel，落盘到 BSR_CACHE_DIR。

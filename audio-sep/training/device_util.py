@@ -1,4 +1,3 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
 """device_util.py — 安全设备探测（解决老显卡 CUDA 假阳性）。
 
 背景：打包的 PyTorch 是按 RTX 4070（Ada / 算力 8.9）编译的。

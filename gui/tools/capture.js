@@ -24,9 +24,9 @@ const URL_ = process.argv[2];
 const OUT = process.argv[3];
 const NAV = process.argv[4] || '';
 const THEME = process.argv[5] || '';
-const CHROME = process.argv[6] || 'chrome';
+const CHROME = process.argv[6] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9341;
-const UDD = '<REPO>\\output\\.tmp\\capture-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\capture-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

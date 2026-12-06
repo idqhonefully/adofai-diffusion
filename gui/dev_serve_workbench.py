@@ -4,7 +4,7 @@
       不想跑完整 audio-sep 前置转写、也不想开原生窗口时用这个。
 
 用法：
-    <REPO>\\python313\\python.exe <REPO>\\gui\\dev_serve_workbench.py
+    D:\\adofai-studio\\python313\\python.exe D:\\adofai-studio\\gui\\dev_serve_workbench.py
 然后浏览器打开它打印的地址（默认 http://127.0.0.1:8766/workbench/index.html ）。
 关掉本窗口 / Ctrl+C 即停（sidecar 与网关一起收）。
 

@@ -23,10 +23,10 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8796;
 const CDP = 9346;
-const CHROME = 'chrome';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
 // ★ 环境变量开关：把"探针环境"和"主人真窗口"的差异逐个复现
 //   DSF=1.5   主人的窗口是 150% 缩放（截图实测指示条 34 设备px / 22 CSS px）⇒ 光栅化尺度不同
 //   GPU=1     不开 --disable-gpu（默认关，headless 软件渲染）
@@ -34,8 +34,8 @@ const CHROME = 'chrome';
 const DSF = process.env.DSF || '1';
 const GPU = process.env.GPU === '1';
 const TAG = process.env.TAG || ('dsf' + DSF + (GPU ? '_gpu' : ''));
-const UDD = '<REPO>\\output\\.tmp\\spinbbox-profile-' + TAG;
-const OUT = '<REPO>\\output\\.tmp\\spinbbox-' + TAG;
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\spinbbox-profile-' + TAG;
+const OUT = 'D:\\adofai-studio\\output\\.tmp\\spinbbox-' + TAG;
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const WIN = 40;      // 局部窗口边长（CSS px），以图标盒中心为中心 ±20 —— 覆盖 22px 盒 + 对角线余量
 const SCALE = 8;     // 放大倍数（CDP clip.scale）

@@ -139,6 +139,9 @@ class Session:
         self.midi = None
         self.midi_path = ""
         self.bpm_hint = 0.0                  # * 2026-10: 生成页填的 BPM (JSON `bpm_hint`)
+        #: ★ 2026-12-03：源工程记的**真实 BPM**（JSON `real_bpm`，整齐谱面写回）。
+        #:  降速生成时 `bpm_hint` 存的是生成 BPM，真实值只有这里靠得住。
+        self.real_bpm = 0.0
         self.source_audio: str | None = None     # OGG/WAV 源（有它就直接用原曲）
         #: ★ 2026-10：最近一次 rebuild 算出的「自动 offset」（None = 没算 / 没开）。
         #:  `resolve_offset()` 用它，保证 **导出 / 预览 / 视图数据用同一个 offset**。
@@ -254,6 +257,7 @@ class Session:
         self.stem_defaults = ([], [], [])
         self.load_warnings = []
         self.bpm_hint = 0.0                  # * 换文件 => 清空上一份的 hint
+        self.real_bpm = 0.0                  # * 同上：真实 BPM 也不许跨文件残留
 
         if ext in AUDIO_EXTS:
             def _prog(frac, msg):
@@ -290,6 +294,7 @@ class Session:
             self.stem_report = srep
             smeta = dict(srep.get("meta") or {})
             self.bpm_hint = float(smeta.get("bpm_hint") or 0.0)
+            self.real_bpm = float(smeta.get("real_bpm") or 0.0)
             if not any(s.ms for s in stems):
                 raise BadRequest(
                     "这份时间戳 JSON 里**每一路都是空的** —— 一个音头都没有，成不了谱")
@@ -462,6 +467,13 @@ class Session:
         # ★★ 2026-10：载入时的**取舍账**也要交出去（以前只交 rebuild 的）
         #   —— 「原曲找不到」「某路是空的」「未排序/合并/丢弃了多少」必须**当场**上屏，
         #   不许等一次 rebuild 就没了。
+        # ★ 源工程自己记的 `bpm_hint`（真实 BPM 的半速口径见 `derive`）也要交出去：
+        #   「整齐谱面」靠它算半速 BPM，绝不再问界面那个 BPM 框 ——
+        #   那个框开着自动估速时会被改写（2026-12-03 事故：×2 变 400.860 / 1458642）。
+        info["bpm_hint"] = float(getattr(self, "bpm_hint", 0.0) or 0.0)
+        # ★ 2026-12-03：真实 BPM 一起交出去 —— 前端「整齐谱面」优先用它，
+        #   这样连着点两次不会把「上次的生成 BPM」当成真实 BPM 再降一次速。
+        info["real_bpm"] = float(getattr(self, "real_bpm", 0.0) or 0.0)
         info["warning_list"] = list(self.warnings)
         # ★ 载入账**钉住**：之后每一次 rebuild 都带上它（见 `__init__` 的注释）
         self.load_warnings = list(self.warnings)
@@ -721,6 +733,18 @@ class Session:
                 len(SC.STRAIGHT_VALUES) - 1)]
         ref_i = min(max(int(st.get("ref_index", 0)), 0), len(SC.BEAT_BEATS) - 1)
         tw_i = min(max(int(st.get("twirl_index", 0)), 0), len(SC.TWIRL_VALUES) - 1)
+        # ★★ 生成页「Twirl 数量」三档（2026-12-03）：
+        #   0 完全不使用 / 1 正常数量（= 老行为，默认）/ 2 大量放置。
+        #   🔴 光切 twirl_mode 没用：alternate 先算出 559 个翻转，会被
+        #   「角度回正」(_straighten_flips) 压回 1 个 —— 大量档必须同时关掉回正。
+        #   第二档仍走 twirl_index + straighten 老口径 ⇒ 老用户逐字节不变。
+        _tf = min(max(int(st.get("twirl_force", 1) or 0), 0), 2)
+        if _tf == 0:
+            tw_mode, do_straighten = "off", False
+        elif _tf == 2:
+            tw_mode, do_straighten = "alternate", False
+        else:
+            tw_mode, do_straighten = SC.TWIRL_VALUES[tw_i], bool(st.get("straighten", True))
         # ★★ 2026-10-25 「变速（SetSpeed）」下拉（见 `schema.SETSPEED_LABELS`）：
         #   **禁用不能靠压 speed_tiers** —— 实测只留 (1,) 时三种节奏型反而是
         #   59/30/0（长格拿不到需要的档 ⇒ 引擎 fallback 自己挑，bpm 照样变）；
@@ -767,7 +791,7 @@ class Session:
             beat_beats=float(SC.BEAT_BEATS[ref_i]),
             ppqn=ppqn,
             midi_bpm=mbpm,
-            twirl_mode=SC.TWIRL_VALUES[tw_i],
+            twirl_mode=tw_mode,
             twirl_limit_deg=float(st.get("twirl_limit_deg", 240)),
             bpm_max=float(st.get("bpm_max", 400)),
             allow_set_speed=(not ss_off),
@@ -797,7 +821,7 @@ class Session:
                 min(max(int(st.get("closed_bias_index", 1)), 0),
                     len(SC.CLOSED_VALUES) - 1)]),
             # ★ 回正（2026-10 才接到 UI 上）
-            straighten=bool(st.get("straighten", True)),
+            straighten=do_straighten,
             straighten_min_run=int(st.get("straighten_min_run", 8)),
             straighten_theta=float(st.get("straighten_theta", 20.0)),
             # ★ 对音阶梯（docs/25）：**并列的第二条路径**，默认关。
@@ -2502,6 +2526,131 @@ class Session:
             "segment_mode": self.segment_mode,
             "payload": self.payload(st, merged, offset=offset),
         }
+
+    # ============================================================ 整齐谱面（15° 网格）
+    def tidy(self, st, base_bpm: float, out_dir: str, real_bpm: float | None = None) -> dict:
+        """把当前 chart 吸附到 ADOFAI 15° 网格并反解成整齐时间戳 JSON。
+
+        链路（2026-12-03 实测 1120 砖：离格中位 1.971°→0.000°、≤1° 占比 0%→95%）：
+          ① 当前 chart 已按「半 BPM」生成 ⇒ 角度噪声减半，吸附不跳格
+          ② 逐砖 angleData 吸 15°（首砖钉 0），保留 Twirl 位，build_path 重算几何
+          ③ export 到 out_dir → parse_times 反解 → 新 onset 精确落在 90.9ms 网格
+          ④ 写回 stem JSON（`bpm_hint` = 本次生成 BPM，`real_bpm` = 真实 BPM）
+
+        ★ 2026-12-03 晚：`real_bpm` 由调用方显式传入（前端按「用户刚填的 BPM」算好）。
+          不传时依次回退：源 JSON 的 `real_bpm` → 源 JSON 的 `bpm_hint` → 生成 BPM。
+          真实 BPM 单独存 `real_bpm`，是因为 `bpm_hint` 会被写成**降速后**的生成 BPM
+          （330 的一半 = 165；若再降一次就是 1/4 速），拿它当真实 BPM 会越算越小。
+
+        🔴 幂等/隔离：只读 self 的 chart/onsets，不破坏 self.chart；返回值含新 JSON 路径，
+           调用方再走一次标准 load→derive→rebuild 把整齐时间戳灌回（这样后续导出/预览一致）。
+        """
+        import json as _json
+        from core.path import build_path as _build_path
+        from core import writer as _writer
+        from core.verify import parse_times as _parse_times
+
+        if self.chart is None:
+            return {"ok": False, "error": "还没有生成谱面，无法吸附"}
+        if not base_bpm or float(base_bpm) <= 0:
+            return {"ok": False, "error": "需要有效的基准 BPM"}
+        base_bpm = float(base_bpm)
+        os.makedirs(out_dir, exist_ok=True)
+
+        def _snap(v):
+            q = round(float(v) / 15.0) * 15.0
+            q %= 360.0
+            return int(q) if abs(q - round(q)) < 1e-9 else round(q, 6)
+
+        # ① + ② 吸附 angleData，保留 Twirl，重算几何
+        angles = [f.angle for f in self.chart.floors]
+        snapped = [_snap(a) for a in angles]
+        if snapped:
+            snapped[0] = 0
+        flips = [bool(f.twirl) for f in self.chart.floors]
+        # 🔴 只改 angle（writer 直接读 f.angle 写 angleData）。
+        #    绝不能调 build_path/commit_to —— 它从 f.travel 重建，会把刚吸的 angle 全冲回去
+        #    （2026-12-03 实测：调用后离格中位 0.000°→0.986°，等于没吸附）。
+        for f, ang in zip(self.chart.floors, snapped):
+            f.angle = ang
+
+        # ③ 导出 → 反解
+        st2 = dict(st or {})
+        st2["song"] = "tidy_work"
+        try:
+            wdir = os.path.join(out_dir, "tidy_work")
+            _writer.write_dir(self.chart, wdir, name="main",
+                              song=str(st2.get("song", "")),
+                              minimal_settings=True)
+            adof = os.path.join(wdir, "main.adofai")
+            cum, _ao = _parse_times(adof)
+        except Exception as exc:                            # noqa: BLE001
+            return {"ok": False, "error": "反解失败: %s" % exc}
+
+        # ④ 源 JSON 先读出来（anchor 要用它自己记的）
+        src = getattr(self, "midi_path", "") or ""
+        if not src or not os.path.isfile(src) or not src.lower().endswith(".json"):
+            return {"ok": False, "error": "当前来源不是时间戳 JSON，无法写回整齐时间戳"}
+        with open(src, "r", encoding="utf-8-sig") as f:
+            doc = _json.load(f)
+
+        # anchor 用原始首 onset（负对照已证明它是精确锚，offset 差 0.4ms）
+        anchor_ms = float(self.first_onset_ms())
+        n = len(snapped) - 1
+        # ★ 2026-12-03 晚：反解时「跳不跳第一格」取决于这份 JSON 的出身。
+        #   · 原始时间戳（没有 real_bpm）：首 onset 是起始砖 ⇒ 要跳过一格（cum[i+1]），
+        #     这才是与理想成品逐位一致的口径（1125 砖 / offset 1444）。
+        #   · 已经是整齐谱面的产物（带 real_bpm）：它里面的 onset 本身就按砖时间排好了，
+        #     再跳一格就会整体错半格 —— 实测 330 下第二次点角度中位偏 7.5°、
+        #     offset 1444→1436。所以这种情形用 cum[i]，原地重算，不再位移。
+        is_repeat = bool(float(doc.get("real_bpm") or 0.0))
+        idx = 0 if is_repeat else 1
+        if len(cum) < n + idx:
+            return {"ok": False,
+                    "error": "反解砖数不足: cum=%d, need=%d" % (len(cum), n + idx)}
+        new_ms = [anchor_ms + cum[i + idx] for i in range(n)]
+        dev = [abs(float(x) / 15 - round(float(x) / 15)) * 15 for x in snapped]
+        off_median = float(sorted(dev)[len(dev) // 2]) if dev else 0.0
+
+        hop = float(doc.get("hop_ms") or 5.805)
+        n_written = 0
+        for k, v in (doc.get("stems") or {}).items():
+            if not isinstance(v, dict) or not v.get("onsets_sec"):
+                continue
+            v["onsets_sec"] = [round(x / 1000.0, 4) for x in new_ms]
+            if "onsets_frame" in v:
+                v["onsets_frame"] = [int(round(x / hop)) for x in new_ms]
+            if "onsets_prob" in v:
+                v["onsets_prob"] = [1.0] * len(new_ms)
+            n_written += 1
+        if not n_written:
+            return {"ok": False, "error": "原时间戳 JSON 里没有可写回的音轨"}
+        # ★ 恢复 BPM = 真实 BPM。优先级：调用方传入（用户刚填的） > 源 JSON 记的
+        #   `real_bpm` > 源 JSON 的 `bpm_hint` > 本次生成 BPM。
+        #   2026-12-03 事故：auto_bpm 开着时 base_bpm 已被自动估速改写（例 200.43），
+        #   UI 再 ×2 ⇒ 400.860；重复点则持续翻倍 ⇒ 1458642。现在由前端算准了再传进来。
+        restore_bpm = (float(real_bpm or 0.0)
+                       or float(doc.get("real_bpm") or 0.0)
+                       or float(doc.get("bpm_hint") or 0.0)
+                       or float(base_bpm))
+        # 🔴 写回的 `bpm_hint` 是「本次降速生成用的 BPM」，不是真实 BPM。
+        #    用户 2026-12-03 10:36 那份标准反解 JSON 就是 `bpm_hint=165`（半速），
+        #    实测：写 165 → 330 重新生成后 1125 砖 / 429 Twirl / 逐砖角度与理想 1125/1125 全等；
+        #    写真实值 330 → 砖数掉到 1121、角度全部走样（角差中位 90°）。
+        doc["bpm_hint"] = float(base_bpm)
+        # ★ 真实 BPM 单独存一份（重复点「整齐谱面」时以它为准，不会再降一次速；
+        #   同时它也标记「这份 JSON 已整理过」——反解时据此不跳第一格，见上面 is_repeat）。
+        doc["real_bpm"] = float(restore_bpm)
+        # ★ 记住**原始采点**是哪一份：下次再点按钮要从它重来，不在整理过的结果上二次吸附。
+        doc["tidy_source_json"] = str(doc.get("tidy_source_json") or src)
+        tidy_json = os.path.join(out_dir, "osn1_timestamps_tidy.json")
+        with open(tidy_json, "w", encoding="utf-8") as f:
+            _json.dump(doc, f, ensure_ascii=False, indent=2)
+
+        return {"ok": True, "json": tidy_json, "n_onsets": len(new_ms),
+                "n_tracks": n_written, "off_median_deg": off_median,
+                "restore_bpm": restore_bpm,
+                "first_ms": new_ms[0], "last_ms": new_ms[-1]}
 
     # ============================================================ 视图数据
     def payload(self, st, merged=None, offset=None) -> dict:

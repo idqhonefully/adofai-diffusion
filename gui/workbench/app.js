@@ -103,6 +103,7 @@ const api = {
   load: (path) => req('/api/load', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path }) }),
   derive: (state) => req('/api/derive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) }),
   rebuild: (state) => req('/api/rebuild', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) }),
+  tidy: (state, bpm, dir, realBpm) => req('/api/tidy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state, bpm, dir, real_bpm: realBpm }) }),
   levelJson: (state) => req('/api/leveljson', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) }),
   audio: (state) => req('/api/audio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) }),
   exportTo: (state, dir) => req('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state, dir }) }),
@@ -141,6 +142,9 @@ let rebuildCount = 0;
 let progressEvents = 0;
 let lastSuggest = null;
 let offsetTouched = false;
+// ★ 2026-12-03：用户手动改过「基准 BPM」没有 —— 整齐谱面据此按新值重算真实 BPM
+//   （自动回填的不算，见 onFieldChanged 里 applying 的守卫）。
+let bpmTouched = false;
 let selectedRegion = -1;
 let selectedSegment = -1;
 let lastResult = null;
@@ -435,6 +439,7 @@ function onFieldChanged(f) {
   }
   if (f.key === 'auto_offset' && state.auto_offset) offsetTouched = false;
   if (f.key === 'base_bpm') {
+    bpmTouched = true;
     if (state.auto_bpm) { setControl('auto_bpm', false); setStatus('已改成手动基准 BPM：顺手关掉「自动选基准 BPM」'); toast('已改成手动基准 BPM'); }
   }
   if (['lanes', 'division', 'fspeed', 'lanemode'].includes(f.key)) updateFalling();
@@ -1879,7 +1884,7 @@ async function doLoad(path) {
   if (typeof r.default_merge_ms === 'number') setControl('merge_ms', r.default_merge_ms);
   if (r.default_fit_mode) setControl('fit_mode', r.default_fit_mode);
   if (typeof r.default_denoise_on === 'boolean') setControl('denoise_on', r.default_denoise_on);
-  lastAutoOffset = null; offsetTouched = false;
+  lastAutoOffset = null; offsetTouched = false; bpmTouched = false;
   // 换了歌就重新给预览一次机会（上一首如果因 WebGL/失败被拦下，这里解封，等生成完再自动出图）
   previewBlocked = false;
   hidePhNote();
@@ -1940,6 +1945,136 @@ function pageLog(step) {
 //   ③ 宿主那边出错（当天真凶：native_open_dir 抛 ctypes TypeError）⇒ dsh_reply{ok:false}
 //      ⇒ 桥把 Promise reject 掉，doExport 里没人接 ⇒ unhandledrejection ⇒ 界面零反馈。
 //   现在统一：凡是失败，一律 toast + setStatus，把原因摊到脸上。
+
+// ★ 2026-12-03 主人：「整齐谱面」放工作台（不是生成页）。
+// 手工流程自动化：打开历史 → 检查器把 BPM 改成真实 BPM 的一半 → 重新生成 →
+// 点本按钮 ⇒ 吸 15° → 反解时间戳 → BPM 恢复正常 → 重新加载。
+// 内部全走 sidecar（app.js 直接 fetch，不经过 gen_cli / C# 命令行）。
+async function doTidy() {
+  if (!loadInfo || !loadInfo.path) { toast('请先加载一份时间戳 JSON 工程'); setStatus('⚠ 请先加载工程。'); return; }
+  if (!hasChart) { toast('先点「重新生成」得到一张谱面'); setStatus('⚠ 还没有谱面可吸附。'); return; }
+  const src = String(loadInfo.path || '');
+  const dir = src.replace(/[\\/][^\\/]*$/, '');
+  if (!dir) { setStatus('⚠ 无法确定工程目录。'); return; }
+
+  // 🔴 2026-12-03 事故：「整齐谱面」原来拿 `state.base_bpm` 当半速 BPM。
+  //   用户没手动改 BPM 时那个框是 330 ⇒ 整条链路在 330 上裸跑一遍（等于没半速）
+  //   ⇒ 出来的谱和理想差得离谱（1124 砖 / SetSpeed 56 / Twirl 154 / offset 1550）。
+  //   现在**一个参数都不从界面取**，全按下面这套固定口径跑（两条都逐砖验证过）：
+  //     待吸附谱面 = 真实 BPM 的 1/2（>350 时 1/4）+ 变速禁用 + Twirl 正常 → 复刻用户 10:30 那份 BAK
+  //     最终谱面 = 真实 BPM       + 变速禁用 + Twirl 大量放置 → 复刻理想成品
+  // ★ 真实 BPM 的三路来源（后者依次兜底）：
+  //   ① 用户刚在检查器里改过「基准 BPM」⇒ 就用他填的（改完立刻按新值重算）
+  //   ② 源 JSON 自己记的 `real_bpm`（上次整齐谱面写回去的，重复点不会越降越小）
+  //   ③ 老工程的 `bpm_hint`（<200 视为降速口径，×2 还原成真实 BPM）
+  const hint = Number(loadInfo && loadInfo.bpm_hint) || 0;
+  const saved = Number(loadInfo && loadInfo.real_bpm) || 0;
+  const typed = bpmTouched ? (Number(state.base_bpm) || 0) : 0;
+  const realBpm = typed > 0 ? typed
+    : saved > 0 ? saved
+      : (hint > 0 ? (hint < 200 ? hint * 2 : hint) : (Number(state.base_bpm) || 0));
+  if (!(realBpm > 0)) {
+    setStatus('⚠ 算不出真实 BPM：源工程没有 bpm_hint，基准 BPM 框也是空的。');
+    return;
+  }
+  // ★ 2026-12-03 晚：BPM 越高，降一半后的角偏差还是偏大（>350 时吸 15° 容易跳格）
+  //   ⇒ 继续二分，直到生成 BPM ≤175（= 实测最稳的那一档）。
+  //   330 → 165（1/2）、400 → 100（1/4）、660 → 165（1/4）、700 → 175（1/4）…
+  //   真实 BPM 是生成 BPM 的整数倍 ⇒ 反解后的角度仍是 15° 的整数倍，不会歪。
+  let ratio = 2;                        // 至少 1/2 速（这是原本就验证过的基本盘）
+  while (realBpm / ratio > 175 && ratio < 16) ratio *= 2;
+  const genBpm = Math.round((realBpm / ratio) * 1e4) / 1e4;
+  if (!(genBpm > 0)) {
+    setStatus('⚠ 算不出降速 BPM。');
+    return;
+  }
+
+  // ★ 2026-12-03 晚：这份工程要是已经整理过（带 tidy_source_json），先把**原始采点**加载回来。
+  //   整理后的时间戳已经按 15° 网格排过，再吸一遍会在半格处摇摆
+  //   （实测 330 下第二次点：offset 1444→1436、角度中位偏 7.5°）。
+  //   回到原始采点重算，结果与第一次点完全相同，改 BPM 也照样按新值算。
+  const origJson = String(loadInfo.tidy_source_json || '');
+  if (origJson && origJson !== String(loadInfo.path || '')) {
+    setStatus('整齐谱面：回到原始采点重新计算…');
+    await doLoad(origJson);
+    if (!loadInfo || String(loadInfo.path || '') !== origJson) {
+      setStatus('⚠ 原始采点工程打不开了，已放弃（把 BPM 后面的步骤停在这一步）。');
+      return;
+    }
+  }
+
+  setStatus(`整齐谱面：真实 BPM ${realBpm} → 按 1/${ratio} 速（${genBpm}）重生成待吸附谱面…`);
+  state.auto_bpm = false;
+  setControl('base_bpm', genBpm);
+  state.base_bpm = genBpm;
+  setControl('setspeed_mode', 2);
+  setControl('twirl_force', 1);
+  if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
+  await rebuild(false);
+  if (!lastResult || !lastResult.ok) {
+    setStatus('⚠ 半速谱面生成失败，已放弃。');
+    return;
+  }
+
+  // ★ 恢复 BPM 由 sidecar 从源 JSON 的 bpm_hint 读出（真实 BPM），
+  //   绝不在前端 ×2 —— auto_bpm 时 base_bpm 已被估速改写，×2 会飙到几百上千。
+  setStatus('整齐谱面：待吸附谱面吸 15° → 反解时间戳…');
+  let r;
+  try { r = await api.tidy(state, genBpm, dir, realBpm); }
+  catch (e) { setStatus('⚠ 吸附失败：' + ((e && e.message) || e)); return; }
+  if (!r.ok) { setStatus('⚠ ' + (r.error || '吸附失败')); return; }
+  const restoreBpm = Number(r.restore_bpm) || realBpm;
+  if (!(restoreBpm > 0)) { setStatus('⚠ 吸附结果里没有可用的恢复 BPM。'); return; }
+
+  // 用整齐时间戳重新 load → 检查器 BPM 恢复正常 → rebuild（与手工流程一致）
+  setStatus(`整齐谱面：已吸附 ${r.n_onsets} 砖，恢复 BPM ${restoreBpm} 并重新加载…`);
+  let lr;
+  try { lr = await api.load(r.json); }
+  catch (e) { setStatus('⚠ 重新加载失败：' + ((e && e.message) || e)); return; }
+  if (!lr.ok) { setStatus('⚠ ' + (lr.error || '重新加载失败')); return; }
+
+  loadInfo = lr;
+  state.tracks_checked = lr.default_tracks_checked || [];
+  state.sub_checked = lr.default_sub_checked || [];
+  state.dp_checked = lr.default_dp_checked || [];
+  state.current_track = lr.default_current_track || 0;
+  state.song = lr.name || '';
+  state.offset = 0;
+  state.base_bpm = restoreBpm;
+  state.auto_bpm = false;
+  if (typeof lr.default_fit_mode === 'string') setControl('fit_mode', lr.default_fit_mode);
+  if (typeof lr.default_denoise_on === 'boolean') setControl('denoise_on', lr.default_denoise_on);
+  // ★ 最终谱面固定「变速禁用 + Twirl 大量放置」——
+  //   这是理想成品（1125 砖 / 429 Twirl / offset 1444）的精确档位：
+  //   实测 Twirl 换成「正常」或「完全不使用」，角度立刻走样（中位差 75°）。
+  setControl('setspeed_mode', 2);
+  setControl('twirl_force', 2);
+  // 自动 offset 必须开：offset 就是首 onset（1443.5ms → 导出 1444）。
+  // 关掉的话整张谱整体错位 1.44 秒，踩点全废 —— 这才是「更乱」的另一半原因。
+  setControl('auto_offset', true);
+  lastAutoOffset = null; offsetTouched = false;
+  previewBlocked = false; hidePhNote();
+  setControl('song', state.song);
+  setControl('base_bpm', restoreBpm);
+  syncControls();
+  const sb = $('#src-badge');
+  if (sb) sb.textContent = '来源：时间戳 JSON（分轨）';
+  $('#lbl-file').textContent = `${r.json}\n${lr.stats || ''}`;
+  renderTracks(lr);
+  state.regions = []; selectedRegion = -1;
+  state.segments = []; selectedSegment = -1;
+  state.segment_mode = 'from';
+  overview.clearFloor();
+  renderRegions(); renderSegments();
+  await onTracksChanged();
+  // onTracksChanged 会 schedule 140ms 后的 rebuild；这里取消它，改由我们立即重建一次，
+  // 避免同一份 state 连跑两遍（BPM 口径已在上面恢复成正常值）。
+  if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
+  await rebuild(true);
+  bpmTouched = false;   // 这一轮已按真实 BPM 落定，下次再点仍以 real_bpm 为准
+  toast(`整齐谱面完成 · ${r.n_onsets} 砖 · BPM ${restoreBpm}（1/${ratio} 速吸附）· 离格中位 ${Number(r.off_median_deg || 0).toFixed(3)}°`);
+}
+
 async function doExport() {
   try {
     if (!hasChart) {
@@ -2191,6 +2326,7 @@ function bindBridge() {
 
 function bind() {
   $('#btn-rebuild').onclick = () => rebuild(true);
+  $('#btn-tidy').onclick = () => doTidy();
   $('#btn-export').onclick = () => doExport();
   $('#btn-play').onclick = () => togglePlay();
   $('#btn-about').onclick = () => showAbout();

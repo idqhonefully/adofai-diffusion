@@ -12,13 +12,13 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = '<REPO>\\gui';
+const ROOT = 'D:\\adofai-studio\\gui';
 const PORT = 8797;
 const CDP = 9347;
-const CHROME = 'chrome';
+const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
 const TAG = 'sweep';
-const UDD = '<REPO>\\output\\.tmp\\gearsweep-profile';
-const OUT = '<REPO>\\output\\.tmp\\gearsweep';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\gearsweep-profile';
+const OUT = 'D:\\adofai-studio\\output\\.tmp\\gearsweep';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const WIN = 44;      // 局部窗口（CSS px），以裁框中心 ±22，覆盖 22px 盒 + 对角线
 const SCALE = 6;

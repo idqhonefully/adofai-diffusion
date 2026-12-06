@@ -6,10 +6,10 @@ const fs = require('fs');
 const http = require('http');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8799/index.html';
-const CHROME = process.argv[3] || 'chrome';
+const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9341;
-const UDD = '<REPO>\\output\\.tmp\\verify-sidebar-profile';
-const OUT = '<REPO>\\output\\.tmp';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\verify-sidebar-profile';
+const OUT = 'D:\\adofai-studio\\output\\.tmp';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {
@@ -147,10 +147,10 @@ window.chrome.webview = {
   check('★ 顶部汉堡开关存在且注入了图标', m0.hasToggle && m0.toggleHasIco, `hasToggle=${m0.hasToggle} ico=${m0.toggleHasIco}`);
   check('★ 默认折叠（侧栏宽≈52、无 expanded 类）', !m0.sbExpanded && Math.abs(m0.sbWidth - 52) <= 2, `width=${m0.sbWidth} expanded=${m0.sbExpanded}`);
   check('★ sprite 里有 menu(汉堡)图标', m0.menuInSprite === true);
-  check('★ 导航项共 7 个', m0.navCount === 7, `navCount=${m0.navCount}`);
+  check('★ 导航项共 10 个', m0.navCount === 10, `navCount=${m0.navCount}`);
   check('★ 标签默认隐藏（折叠态 lbl display=none）', m0.lblDisplayCollapsed === 'none', `lbl=${m0.lblDisplayCollapsed}`);
   check('★ 选中指示条仍在', m0.indExists === true);
-  check('★ 设置/关于钉在最后两位', JSON.stringify(m0.lastTwo) === JSON.stringify(['settings','about']), JSON.stringify(m0.lastTwo));
+  check('★ 关于/支持开发者钉在最后两位', JSON.stringify(m0.lastTwo) === JSON.stringify(['about','support']), JSON.stringify(m0.lastTwo));
 
   // 截图：折叠态
   const sbRect0 = JSON.parse(await send('Runtime.evaluate', { expression: `(function(){ var r=document.getElementById('sidebar').getBoundingClientRect(); return JSON.stringify({x:Math.floor(r.x),y:Math.floor(r.y),w:Math.ceil(r.width),h:Math.ceil(r.height)}); })()` }).then((r) => r.result.value));

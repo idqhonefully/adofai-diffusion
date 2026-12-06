@@ -27,11 +27,11 @@ const fs = require('fs');
 
 const argv = process.argv.slice(2);
 const URL_ = argv[0] || 'http://127.0.0.1:8896/workbench/index.html';
-const MID = argv[1] || '<REPO>\\output\\.work\\HyuN - Grin_1789901575\\HyuN - Grin_stems_combined.mid';
+const MID = argv[1] || 'D:\\adofai-studio\\output\\.work\\HyuN - Grin_1789901575\\HyuN - Grin_stems_combined.mid';
 const VOL = (() => { const i = argv.indexOf('--vol'); return i >= 0 ? Number(argv[i + 1]) : 20; })();
-const CHROME = process.env.VP_CHROME || 'chrome';
+const CHROME = process.env.VP_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9342;
-const UDD = '<REPO>\\output\\.tmp\\volprobe-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\volprobe-profile';
 
 let PASS = 0, FAIL = 0;
 const check = (name, ok, detail) => {

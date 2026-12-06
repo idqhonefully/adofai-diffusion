@@ -26,11 +26,11 @@ const fs = require('fs');
 const path = require('path');
 
 const URL = process.argv[2] || 'http://127.0.0.1:8896/studio-skin/index.html';
-const SAMPLE = process.argv[3] || '<REPO>\\chartgen\\samples\\Automaton_Waltz.mid';
-const CHROME = process.env.HS_CHROME || 'chrome';
-const OUT = process.env.HS_OUT || '<REPO>\\output\\logs\\hitsoundprobe';
+const SAMPLE = process.argv[3] || 'D:\\adofai-studio\\chartgen\\samples\\Automaton_Waltz.mid';
+const CHROME = process.env.HS_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
+const OUT = process.env.HS_OUT || 'D:\\adofai-studio\\output\\logs\\hitsoundprobe';
 const PORT = 9341;
-const UDD = '<REPO>\\output\\.tmp\\hitsoundprobe-profile';
+const UDD = 'D:\\adofai-studio\\output\\.tmp\\hitsoundprobe-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
