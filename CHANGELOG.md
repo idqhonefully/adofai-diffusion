@@ -7,7 +7,8 @@
 ### 变更：项目更名
 
 - 可执行文件与程序集：`AdofaiDiffusion.exe` / `AdofaiDiffusion.dll`。
-- 命名空间：`AdofaiStudio.*` → `AdofaiDiffusion.*`；工程目录 `app-cs/src/AdofaiDiffusion.App/`。
+- 命名空间统一为 `AdofaiDiffusion.*`；工程目录 `app-cs/src/AdofaiDiffusion.App/`。
+- 环境变量 `ADOFAI_DIFFUSION_ROOT` 取代旧名，C# 壳与 Python 侧一致。
 - 文档、工具脚本、启动批处理与界面文案同步更新，仓库内不再保留旧名。
 
 ### 修复：关窗收尾
@@ -62,7 +63,7 @@
   CDP 截图、像素测量、几何校验、图标生成、权重结构探测等验收脚本。
 - `tools/unasar.js`、`tools/_asar_scan.js`：asar 解包与扫描。
 - 所有探针里的本机绝对路径已换成 `<REPO>` / `<PKG>` / `<SDK>` 等占位符，
-  关键脚本优先读 `ADOFAI_STUDIO_ROOT` / `ADOFAI_PKG_ROOT` / `DOTNET_ROOT`。
+  关键脚本优先读 `ADOFAI_DIFFUSION_ROOT` / `ADOFAI_PKG_ROOT` / `DOTNET_ROOT`。
 
 ### 本次快照不含
 

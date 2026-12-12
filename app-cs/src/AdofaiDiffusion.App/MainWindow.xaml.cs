@@ -994,7 +994,7 @@ public partial class MainWindow : Window
     private static HttpClient MakeModelClient()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromHours(2) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) ADOFAIStudio/1.0");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AdofaiDiffusion/1.0");
         return c;
     }
     // 模型广场一次可勾多组（最多 5 个 job 并发打魔搭，风控 403 嫌疑）——全局串行闸，排队逐组下载

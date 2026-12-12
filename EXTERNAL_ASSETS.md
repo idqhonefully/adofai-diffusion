@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | `FFMPEG_BIN` | `<仓库>/audio-sep/ffmpeg/ffmpeg.exe` | ffmpeg 可执行文件（头像裁圆用） |
 | `AVATAR_SRC` | `<仓库>/pict` | 贡献者头像源目录（见 `gui/tools/mk_avatar.py`） |
-| `ADOFAI_STUDIO_ROOT` | exe 同级 / 向上回溯 | C# 壳定位工程根（见 `app-cs/src/.../Paths.cs`） |
+| `ADOFAI_DIFFUSION_ROOT` | exe 同级 / 向上回溯 | C# 壳定位工程根（见 `app-cs/src/.../Paths.cs`） |
 
 ## 三、音频 / MIDI（版权 + 体积，一律外部链接）
 

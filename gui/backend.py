@@ -479,7 +479,7 @@ _gw = None
 class _GwHandler(http.server.SimpleHTTPRequestHandler):
     """同源网关：静态前端 + 反代 sidecar。"""
 
-    server_version = "ADOFAIStudio/1.0"
+    server_version = "AdofaiDiffusion/1.0"
     protocol_version = "HTTP/1.1"          # SSE 要长连接
 
     def __init__(self, *a, **kw):

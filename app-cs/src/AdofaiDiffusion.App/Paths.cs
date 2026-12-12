@@ -86,7 +86,7 @@ public static class Paths
 
     private static string ResolveStudioRoot()
     {
-        var fromEnv = Environment.GetEnvironmentVariable("ADOFAI_STUDIO_ROOT");
+        var fromEnv = Environment.GetEnvironmentVariable("ADOFAI_DIFFUSION_ROOT");
         if (!string.IsNullOrWhiteSpace(fromEnv) && Directory.Exists(fromEnv))
             return Path.GetFullPath(fromEnv);
 

@@ -19,7 +19,7 @@ import ctypes.wintypes as wt
 # ---------- 路径 ----------
 ROOT = os.path.dirname(os.path.abspath(__file__))          # .../gui
 # STUDIO = gui 的上级目录（D:\adofai-diffusion）
-STUDIO = os.environ.get("ADOFAI_STUDIO_ROOT") or os.path.dirname(ROOT)
+STUDIO = os.environ.get("ADOFAI_DIFFUSION_ROOT") or os.path.dirname(ROOT)
 CHARTGEN = os.path.join(STUDIO, "chartgen")                # Adofai-Chart-Generator算法后端
 AUDIOSEP = os.path.join(STUDIO, "audio-sep")               # 分离前置
 # 输出目录放 D 盘（不写 C 盘），历史/导出都在这

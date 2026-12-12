@@ -52,7 +52,7 @@ chartgen/              联合开发的 fork（LINIX099/adofai-chart-generator，
 
 | 占位符 | 含义 | 对应环境变量 |
 | --- | --- | --- |
-| `<REPO>` | 本仓库根目录 | `ADOFAI_STUDIO_ROOT` |
+| `<REPO>` | 本仓库根目录 | `ADOFAI_DIFFUSION_ROOT` |
 | `<PKG>` | 便携包（分发包）根目录 | `ADOFAI_PKG_ROOT` |
 | `<DESKTOP>` | 桌面目录 | — |
 | `<TMP>` | 任意临时 / 工作目录 | — |
@@ -85,7 +85,7 @@ dotnet publish src/AdofaiDiffusion.App -c Release \
 ```
 
 工程根定位（`app-cs/src/.../Paths.cs`）优先级：
-**exe 同级目录** → 环境变量 `ADOFAI_STUDIO_ROOT` → 向上回溯 dev 树；
+**exe 同级目录** → 环境变量 `ADOFAI_DIFFUSION_ROOT` → 向上回溯 dev 树；
 不再写死任何固定盘符路径。
 
 ## 三、许可

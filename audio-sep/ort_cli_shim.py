@@ -31,9 +31,9 @@ import numpy as np
 SHIM_VER = "2026.11.27-2"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# 工作室根目录：优先环境变量 ADOFAI_STUDIO_ROOT，其次从本脚本(位于 audio-sep/)向上一级推导。
+# 工作室根目录：优先环境变量 ADOFAI_DIFFUSION_ROOT，其次从本脚本(位于 audio-sep/)向上一级推导。
 # 这样打包成可移植文件夹后，只要保持 app-cs/audio-sep/gui/chartgen 兄弟布局即可，无需写死路径。
-STUDIO_ROOT = os.environ.get("ADOFAI_STUDIO_ROOT")
+STUDIO_ROOT = os.environ.get("ADOFAI_DIFFUSION_ROOT")
 if not STUDIO_ROOT:
     STUDIO_ROOT = os.path.dirname(HERE)   # audio-sep 的父目录 = 工作室根
 STUDIO_ROOT = os.path.abspath(STUDIO_ROOT)
