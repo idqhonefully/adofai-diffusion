@@ -1,6 +1,6 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+# ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 # -*- coding: utf-8 -*-
-"""dl_models.py —— ADOFAI Studio 模型 / 运行时下载器（绕开 403）。
+"""dl_models.py —— ADOFAI Diffusion 模型 / 运行时下载器（绕开 403）。
 
 为什么需要它：
     壳（C#）内置的下载器在部分版本里没给 HttpClient 设 User-Agent，而魔搭的
@@ -33,7 +33,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AdofaiStudio/1.0"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AdofaiDiffusion/1.0"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 BASE = "https://modelscope.cn/models/%s/resolve/%s/%s"
@@ -219,7 +219,7 @@ def download_runtime(arch: str, check_only: bool) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="ADOFAI Studio 模型/运行时下载器（带 UA，绕开 403）")
+    ap = argparse.ArgumentParser(description="ADOFAI Diffusion 模型/运行时下载器（带 UA，绕开 403）")
     ap.add_argument("--runtime", action="store_true", help="同时下载 ORT 运行时")
     ap.add_argument("--arch", choices=("cuda13", "cuda118"), default=None, help="运行时档位（默认按显卡自动判断）")
     ap.add_argument("--check", action="store_true", help="只体检，不下载")
@@ -227,7 +227,7 @@ def main() -> int:
 
     print("程序目录：%s" % ROOT)
     if not os.path.isdir(os.path.join(ROOT, "audio-sep")):
-        print("\n[错误] 这个脚本要放在 ADOFAI Studio 的程序根目录里（与 启动.bat 同级）再运行。")
+        print("\n[错误] 这个脚本要放在 ADOFAI Diffusion 的程序根目录里（与 启动.bat 同级）再运行。")
         return 2
 
     bad = 0

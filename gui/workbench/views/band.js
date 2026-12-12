@@ -1,4 +1,4 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+// ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 /* ==========================================================================
    band.js —— **段带**（docs/49 方案 A）
    --------------------------------------------------------------------------

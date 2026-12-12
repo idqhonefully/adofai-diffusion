@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 /// <summary>
 /// 全局路径与端口 —— 严格对齐老壳 gui_main.py / backend.py 的常量，

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>BsrInference</AssemblyName>
-    <RootNamespace>AdofaiStudio.BsrInference</RootNamespace>
+    <RootNamespace>AdofaiDiffusion.BsrInference</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>

@@ -18,7 +18,7 @@ import ctypes.wintypes as wt
 
 # ---------- 路径 ----------
 ROOT = os.path.dirname(os.path.abspath(__file__))          # .../gui
-# STUDIO = gui 的上级目录（D:\adofai-studio）
+# STUDIO = gui 的上级目录（D:\adofai-diffusion）
 STUDIO = os.environ.get("ADOFAI_STUDIO_ROOT") or os.path.dirname(ROOT)
 CHARTGEN = os.path.join(STUDIO, "chartgen")                # Adofai-Chart-Generator算法后端
 AUDIOSEP = os.path.join(STUDIO, "audio-sep")               # 分离前置
@@ -549,7 +549,7 @@ def material_list():
 def _dsh_info():
     """对应Adofai-Chart-Generator dsh.info()：version / port / electron。"""
     return {"version": "0.4.6", "port": backend.PORT,
-            "electron": "ADOFAI Studio / WebView2"}
+            "electron": "ADOFAI Diffusion / WebView2"}
 
 
 def _do_dsh_native(name, args):
@@ -1236,7 +1236,7 @@ def _open_run_log(name, tag="gen"):
         safe = "".join(c for c in (name or "run") if c not in '\\/:*?"<>|') or "run"
         path = os.path.join(d, "%s-%s-%s.log" % (tag, safe, time.strftime("%Y%m%d-%H%M%S")))
         fh = open(path, "a", encoding="utf-8", buffering=1)
-        fh.write("# ADOFAI Studio 运行日志  %s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
+        fh.write("# ADOFAI Diffusion 运行日志  %s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
         return fh, path
     except Exception as e:
         _dbg("_open_run_log err: %r" % (e,))
@@ -1420,7 +1420,7 @@ def send_history():
 
 def do_appinfo():
     info = {
-        "app": "ADOFAI Studio",
+        "app": "ADOFAI Diffusion",
         "studio_dir": STUDIO,
         "output_dir": OUTPUT_DIR,
         "audio_sep_dir": AUDIOSEP,
@@ -1538,7 +1538,7 @@ def do_get_explain():
     _dbg("explain: 未找到 explain.md（候选 %r）" % (EXPLAIN_CANDIDATES,))
 
 
-EXPLAIN_TEMPLATE = """# ADOFAI Studio 说明
+EXPLAIN_TEMPLATE = """# ADOFAI Diffusion 说明
 
 在这里写你的说明文档，保存成 **UTF-8** 的 `.md`，回到「关于」页就会自动渲染。
 

@@ -1,4 +1,4 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+// ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 /* __dsh_bridge.js —— WebView2 宿主的 window.dsh 替身
  * ============================================================================
  * Adofai-Chart-Generator前端（app.js / api.js）假定自己跑在 Electron 里，它依赖：

@@ -10,7 +10,7 @@
 用法：
   python _moveshell.py                      # 默认挪到 (100,80) 1700×1040
   python _moveshell.py --x 80 --y 60 --w 1720 --h 1000
-  python _moveshell.py --title "ADOFAI Studio"
+  python _moveshell.py --title "ADOFAI Diffusion"
   python _moveshell.py --restore            # 只报当前位置，不动
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ def find(title: str) -> int:
     u = ctypes.windll.user32
     hwnd = u.FindWindowW(None, title)
     if not hwnd:
-        # 标题可能带后缀（"xxx — ADOFAI Studio"）⇒ 遍历一次找包含关系
+        # 标题可能带后缀（"xxx — ADOFAI Diffusion"）⇒ 遍历一次找包含关系
         found = []
         CB = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
@@ -50,7 +50,7 @@ def rect(hwnd: int):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--title", default="ADOFAI Studio")
+    ap.add_argument("--title", default="ADOFAI Diffusion")
     ap.add_argument("--x", type=int, default=100)
     ap.add_argument("--y", type=int, default=80)
     ap.add_argument("--w", type=int, default=1700)

@@ -3,7 +3,7 @@
 //   例：node _cdp_burst.mjs _ls_test _cdp      （新样式：Win11 弧）
 //       node _cdp_burst.mjs _ls_old  _cdpold    （旧样式：CSS 缺口环）
 const PORT = 9333;
-const OUT = "D:/adofai-studio/gui";
+const OUT = "D:/adofai-diffusion/gui";
 const PAGE_RE = process.argv[2] || "_ls_test";
 const PREFIX = process.argv[3] || "_cdp";
 const SHOTS = 8, GAP = 900;          // 8 张 × 900ms ≈ 覆盖 7.14s 的一个完整周期

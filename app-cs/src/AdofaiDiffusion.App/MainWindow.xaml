@@ -1,8 +1,8 @@
-<Window x:Class="AdofaiStudio.MainWindow"
+<Window x:Class="AdofaiDiffusion.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="ADOFAI Studio"
+        Title="ADOFAI Diffusion"
         Icon="app.ico"
         Width="1560" Height="940"
         MinWidth="560" MinHeight="420"
@@ -13,7 +13,7 @@
         SnapsToDevicePixels="True">
 
   <!-- 窗口边框模式**刻意不在这里写死** —— 由构造函数按 ADOFAI_SHELL_CHROME 决定：
-       native（默认）  = 什么都不设，走 WPF 默认 → Windows 自己画标题栏（图标 + ADOFAI Studio +
+       native（默认）  = 什么都不设，走 WPF 默认 → Windows 自己画标题栏（图标 + ADOFAI Diffusion +
                          — ▢ ✕），Snap Layouts 悬停、右键系统菜单、双击、Win+方向键全是系统实现，
                          我们一行都不用写。页面上那条自绘标题栏由注入的 CSS 整条隐藏。
        frameless       = WindowStyle=None + WindowChrome（见 ApplyFramelessChrome），即上一版形态：
@@ -31,7 +31,7 @@
     <!-- 起不来时不让用户面对一片空白：错误直显 + 指路日志 -->
     <Border x:Name="Fatal" Visibility="Collapsed" Background="#0E1116">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="640">
-        <TextBlock Text="ADOFAI Studio 启动失败"
+        <TextBlock Text="ADOFAI Diffusion 启动失败"
                    Foreground="#E6E8EE" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
         <TextBlock x:Name="FatalText"
                    Foreground="#9AA4B2" FontSize="13" TextWrapping="Wrap" />

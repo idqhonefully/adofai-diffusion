@@ -9,12 +9,12 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = 'D:\\adofai-studio\\gui';
+const ROOT = 'D:\\adofai-diffusion\\gui';
 const PORT = 8795;
 const CDP = 9345;
 const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\spinclip-profile';
-const OUT = 'D:\\adofai-studio\\output\\.tmp';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\spinclip-profile';
+const OUT = 'D:\\adofai-diffusion\\output\\.tmp';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const b64 = (s) => Buffer.from(s, 'base64');

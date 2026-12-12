@@ -1,7 +1,7 @@
 using System.Linq;
-using AdofaiStudio.Native;
+using AdofaiDiffusion.Native;
 
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 /// <summary>一档界面材质。对齐老壳 gui_main.py 的 MATERIALS 字典，顺序也必须一致
 /// （前端按这个顺序渲染卡片，顺序变了 UI 就换了位置）。

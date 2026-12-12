@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = 'D:\\adofai-studio\\gui';
+const ROOT = 'D:\\adofai-diffusion\\gui';
 const PORT = 8796;
 const CDP = 9346;
 const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
@@ -34,8 +34,8 @@ const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
 const DSF = process.env.DSF || '1';
 const GPU = process.env.GPU === '1';
 const TAG = process.env.TAG || ('dsf' + DSF + (GPU ? '_gpu' : ''));
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\spinbbox-profile-' + TAG;
-const OUT = 'D:\\adofai-studio\\output\\.tmp\\spinbbox-' + TAG;
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\spinbbox-profile-' + TAG;
+const OUT = 'D:\\adofai-diffusion\\output\\.tmp\\spinbbox-' + TAG;
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const WIN = 40;      // 局部窗口边长（CSS px），以图标盒中心为中心 ±20 —— 覆盖 22px 盒 + 对角线余量
 const SCALE = 8;     // 放大倍数（CDP clip.scale）

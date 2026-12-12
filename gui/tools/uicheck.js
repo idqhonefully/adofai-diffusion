@@ -19,7 +19,7 @@ const path = require('path');
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/workbench/index.html';
 const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9333;
-const UDD = process.env.UICHECK_UDD || 'D:\\adofai-studio\\output\\.tmp\\uicheck-profile';
+const UDD = process.env.UICHECK_UDD || 'D:\\adofai-diffusion\\output\\.tmp\\uicheck-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

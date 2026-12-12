@@ -1,7 +1,7 @@
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// BSR 分离 ONNX 会话（C# 版，替代 Python 的 BsrSplitSession / onnxruntime）。

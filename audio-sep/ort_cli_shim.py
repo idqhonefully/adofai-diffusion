@@ -1,4 +1,4 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+# ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 # -*- coding: utf-8 -*-
 """ort_cli_shim.py — 让 Python 把 ONNX 推理外包给 C# CLI(AdofaiOrt)，从而砍掉 Python 的 onnxruntime 依赖。
 
@@ -691,7 +691,7 @@ def _log_header():
     except Exception:
         pass
     _log("=" * 72)
-    _log("ADOFAI Studio · 分离/转谱 诊断日志")
+    _log("ADOFAI Diffusion · 分离/转谱 诊断日志")
     _log("时间     : %s" % time.strftime("%Y-%m-%d %H:%M:%S"))
     _log("用途     : 出问题时把整个文件发回即可（不含个人文件内容）")
     _log("-" * 72)

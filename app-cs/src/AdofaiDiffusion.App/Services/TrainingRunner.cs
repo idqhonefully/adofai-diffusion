@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace AdofaiStudio.Services;
+namespace AdofaiDiffusion.Services;
 
 /// <summary>
 /// 采点模型（OSN1）训练进程管理 —— 界面「训练」页点「开始训练」时由这里拉起。

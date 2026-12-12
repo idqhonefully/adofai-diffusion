@@ -17,12 +17,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const APP_DIR = process.argv[2] || 'D:\\adofai-studio\\output\\.tmp\\run_test';
+const APP_DIR = process.argv[2] || 'D:\\adofai-diffusion\\output\\.tmp\\run_test';
 const PORT = Number(process.argv[3] || 9345);
 const EXE = path.join(APP_DIR, 'ADOFAI 谱面生成器.exe');
-const OUT = 'D:\\adofai-studio\\output\\logs\\packaged';
-const APPDATA = 'D:\\adofai-studio\\output\\.tmp\\appdata';
-const TMPDIR = 'D:\\adofai-studio\\output\\.tmp\\apptmp';
+const OUT = 'D:\\adofai-diffusion\\output\\logs\\packaged';
+const APPDATA = 'D:\\adofai-diffusion\\output\\.tmp\\appdata';
+const TMPDIR = 'D:\\adofai-diffusion\\output\\.tmp\\apptmp';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

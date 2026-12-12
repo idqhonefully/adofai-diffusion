@@ -1,13 +1,13 @@
 # 一次性驱动：把指定歌曲跑 large 混合推理流水线，结果拷到桌面。
 # 流程：ffmpeg 转 WAV -> BS-RoFormer 分 6 轨 -> 逐轨 MuScriptor(large 混合) -> 合并 MIDI
 import sys, os, time, shutil, traceback
-sys.path.insert(0, r'D:/adofai-studio/gui')
+sys.path.insert(0, r'D:/adofai-diffusion/gui')
 import backend  # noqa: E402
 
 AUDIO = r'D:/Users/Windows/Desktop/HyuN - Grin.mp3'
 DESKTOP = r'D:/Users/Windows/Desktop'
 SIZE = 'large'
-LOG = r'D:/adofai-studio/audio-sep/bench/grin_run.log'
+LOG = r'D:/adofai-diffusion/audio-sep/bench/grin_run.log'
 
 lf = open(LOG, 'w', encoding='utf-8', buffering=1)
 

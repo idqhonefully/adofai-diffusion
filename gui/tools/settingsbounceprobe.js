@@ -6,11 +6,11 @@ const fs = require('fs');
 const path = require('path');
 const WebSocket = globalThis.WebSocket;
 
-const ROOT = 'D:\\adofai-studio\\gui';
+const ROOT = 'D:\\adofai-diffusion\\gui';
 const PORT = 8798;
 const CDP = 9348;
 const CHROME = 'E:\\Program Files\\Supermium\\chrome.exe';
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\settingsbounceprobe-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\settingsbounceprobe-profile';
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png' };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 

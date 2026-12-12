@@ -9,7 +9,7 @@
 
 用法：
   python313/python.exe app-cs/tools/make-icon.py [源.ico] [目标.ico]
-  默认 源=D:/adofai-studio/gui/icon.ico  目标=D:/adofai-studio/app-cs/src/AdofaiStudio.App/app.ico
+  默认 源=D:/adofai-diffusion/gui/icon.ico  目标=D:/adofai-diffusion/app-cs/src/AdofaiDiffusion.App/app.ico
 """
 import os
 import struct
@@ -18,8 +18,8 @@ import zlib
 
 SIZES = [16, 24, 32, 48, 64, 128, 256]
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else r"D:/adofai-studio/gui/icon.ico"
-DST = sys.argv[2] if len(sys.argv) > 2 else r"D:/adofai-studio/app-cs/src/AdofaiStudio.App/app.ico"
+SRC = sys.argv[1] if len(sys.argv) > 1 else r"D:/adofai-diffusion/gui/icon.ico"
+DST = sys.argv[2] if len(sys.argv) > 2 else r"D:/adofai-diffusion/app-cs/src/AdofaiDiffusion.App/app.ico"
 
 
 # --------------------------------------------------------------------- PNG 解码

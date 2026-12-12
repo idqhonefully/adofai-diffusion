@@ -19,7 +19,7 @@
     （对非前台窗口的第一下点击可能被"激活"吃掉）。所以探针会先自己抢前台（借前台
     线程的输入队列，和壳里 ShowSystemMenu 用的是同一招），抢不到就拒绝给结论。
 
-用法：D:/adofai-studio/python313/python.exe app-cs/tools/winright-probe.py
+用法：D:/adofai-diffusion/python313/python.exe app-cs/tools/winright-probe.py
 前置：壳要带 ADOFAI_SHELL_CDP=9222 起（默认不开调试口，这是故意的）。
 """
 import ctypes
@@ -33,7 +33,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 LOG = os.path.join(REPO, "logs", "app.log")
-TITLE = "ADOFAI Studio"
+TITLE = "ADOFAI Diffusion"
 CDP_PORT = os.environ.get("ADOFAI_SHELL_CDP", "9222")
 
 user32 = ctypes.windll.user32

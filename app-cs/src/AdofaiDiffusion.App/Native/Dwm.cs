@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace AdofaiStudio.Native;
+namespace AdofaiDiffusion.Native;
 
 /// <summary>
 /// DWM 窗口材质 —— 严格对齐老壳 gui_main.py 的 set_backdrop / set_round / set_dark /

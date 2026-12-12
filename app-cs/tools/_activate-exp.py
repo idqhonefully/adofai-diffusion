@@ -25,7 +25,7 @@ SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x0001, 0x0002, 0x0010
 SW_SHOW, SW_RESTORE = 5, 9
 VK_MENU = 0x12
 
-h = u.FindWindowW(None, "ADOFAI Studio")
+h = u.FindWindowW(None, "ADOFAI Diffusion")
 print("壳 =", hex(h))
 
 

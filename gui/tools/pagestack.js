@@ -34,12 +34,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'D:\\adofai-studio\\gui';
+const ROOT = 'D:\\adofai-diffusion\\gui';
 const PORT = 8815;
 const CDP = 9355;
 const CHROME = process.argv[2] || 'E:\\Program Files\\Supermium\\chrome.exe';
-const OUT = 'D:\\adofai-studio\\output\\logs\\pagestack';
-const PY = 'D:/adofai-studio/python313/python.exe';
+const OUT = 'D:\\adofai-diffusion\\output\\logs\\pagestack';
+const PY = 'D:/adofai-diffusion/python313/python.exe';
 const DSF = 1.5;
 const W = 1280, H = 820;
 /* 中性灰底：本程序 body/外框都透明、底色靠宿主材质透出；headless 里得给个"能同时看出
@@ -78,7 +78,7 @@ function serve() {
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--mute-audio', '--remote-debugging-port=' + CDP,
     '--disable-features=OverlayScrollbar',
-    '--user-data-dir=D:\\adofai-studio\\output\\.tmp\\pagestack-profile',
+    '--user-data-dir=D:\\adofai-diffusion\\output\\.tmp\\pagestack-profile',
     '--window-size=' + W + ',' + H, 'about:blank',
   ], { stdio: 'ignore', windowsHide: true });
 

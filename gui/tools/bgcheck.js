@@ -39,11 +39,11 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'D:\\adofai-studio\\gui';
+const ROOT = 'D:\\adofai-diffusion\\gui';
 const PORT = 8813;
 const CDP = 9353;
 const CHROME = process.argv[2] || 'E:\\Program Files\\Supermium\\chrome.exe';
-const OUT = 'D:\\adofai-studio\\output\\logs\\bgcheck';
+const OUT = 'D:\\adofai-diffusion\\output\\logs\\bgcheck';
 const DSF = 1.5;
 const W = 1280, H = 820;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -80,7 +80,7 @@ function serve() {
     '--disable-extensions', '--mute-audio', '--remote-debugging-port=' + CDP,
     /* 🔴 缺这一条就量不到滚动条：headless 默认 overlay 滚动条 */
     '--disable-features=OverlayScrollbar',
-    '--user-data-dir=D:\\adofai-studio\\output\\.tmp\\bgcheck-profile',
+    '--user-data-dir=D:\\adofai-diffusion\\output\\.tmp\\bgcheck-profile',
     '--window-size=' + W + ',' + H, 'about:blank',
   ], { stdio: 'ignore', windowsHide: true });
 
@@ -145,7 +145,7 @@ function serve() {
     fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
     const x = Math.round((rect.l + rect.w) * DSF) - 8;
     const y = Math.round((rect.t + rect.h / 2) * DSF);
-    const out = execSync('D:/adofai-studio/python313/python.exe gui/tools/pngprobe.py "' + file + '" --px ' + x + ',' + y).toString();
+    const out = execSync('D:/adofai-diffusion/python313/python.exe gui/tools/pngprobe.py "' + file + '" --px ' + x + ',' + y).toString();
     const m = out.match(/rgba\([^)]+\)/);
     console.log('  滚动条采样 @(' + x + ',' + y + ') =', m ? m[0] : out.trim());
     return m ? m[0] : null;

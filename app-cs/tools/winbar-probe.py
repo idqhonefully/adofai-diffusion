@@ -11,7 +11,7 @@
 为什么要单独一个探针：这三条都**必须动真鼠标**。用 CDP 或 JS 派发的事件进不了
 系统的非客户区循环，"看起来动了"和"窗口真的动了"是两回事。
 
-用法：D:/adofai-studio/python313/python.exe app-cs/tools/winbar-probe.py
+用法：D:/adofai-diffusion/python313/python.exe app-cs/tools/winbar-probe.py
 前置：壳开着即可（不需要调试口）。
 """
 import ctypes
@@ -56,7 +56,7 @@ MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x0002, 0x0004
 MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP = 0x0008, 0x0010
 SWP_NOSIZE, SWP_NOZORDER, SWP_NOACTIVATE = 0x0001, 0x0004, 0x0010
 SW_RESTORE, SW_MAXIMIZE = 9, 3
-TITLE = "ADOFAI Studio"
+TITLE = "ADOFAI Diffusion"
 # 标题栏上取两个点：左侧贴近 logo 那块、以及靠右的空白处（都避开按钮）
 BAR_Y_CSS, BAR_XS_CSS = 20.0, (300.0, 900.0)
 DPR = 1.5

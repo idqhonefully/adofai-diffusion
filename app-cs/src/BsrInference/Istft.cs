@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// C# 复刻 librosa.istft（center=True, hann, n_fft=2048, hop=512, win=2048）。

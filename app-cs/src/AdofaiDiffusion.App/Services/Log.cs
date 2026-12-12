@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 /// <summary>
 /// 极简日志：所有排查都靠它，落盘一律在 D 盘（项目铁律：绝不写 C 盘）。

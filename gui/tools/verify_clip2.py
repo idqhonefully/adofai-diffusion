@@ -7,7 +7,7 @@
 import os, struct, zlib, glob
 from collections import Counter
 
-OUT = r'D:\adofai-studio\output\.tmp\spinbbox-dsf1.5_gpu'
+OUT = r'D:\adofai-diffusion\output\.tmp\spinbbox-dsf1.5_gpu'
 WIN_CSS = 40
 CLIP_HALF_CSS = 11   # 22px 裁框半边
 

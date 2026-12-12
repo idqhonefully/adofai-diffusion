@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1 (2026-12-12)
+
+项目更名为 **ADOFAI Diffusion**，并补上关窗流程的两处修复。
+
+### 变更：项目更名
+
+- 可执行文件与程序集：`AdofaiDiffusion.exe` / `AdofaiDiffusion.dll`。
+- 命名空间：`AdofaiStudio.*` → `AdofaiDiffusion.*`；工程目录 `app-cs/src/AdofaiDiffusion.App/`。
+- 文档、工具脚本、启动批处理与界面文案同步更新，仓库内不再保留旧名。
+
+### 修复：关窗收尾
+
+- 退出时一并终止 sidecar（Python 进程树）。此前只释放网关，Python 会带着监听端口
+  独自存活下去，退出后在任务管理器里仍能看到一个不知来源的 python。
+- `Sidecar.Stop()` 不再等待启动期的长锁。`Start()` 是整段持锁的（含最长 180s 的
+  就绪等待），关窗时若去等这把锁，窗口点不掉、表现成假死。
+- 窗口开始关闭后不再向已释放的 WebView2 投消息，避免退出瞬间刷出一串
+  `disposed` 提示，把真正有用的日志尾巴冲掉。
+
 ## 0.2.0 (2026-11-27)
 
 第二次公开源码快照。相对 0.1.0，主要补上了**音频 → MIDI 转谱**整条链路，以及

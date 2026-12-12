@@ -1,4 +1,4 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+# ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 # -*- coding: utf-8 -*-
 """bsr_sep_cli.py — BS-RoFormer-SW ONNX 分离 CLI（torch-free，to_midi 第 2 步专用）。
 

@@ -34,7 +34,7 @@ const FOCUS = process.argv.includes('--focus');
 const CHROME = process.argv[4] && !process.argv[4].startsWith('--')
   ? process.argv[4] : 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9338;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\pageeval-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\pageeval-profile';
 
 if (!URL_ || !EXPR) { console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0]); process.exit(2); }
 

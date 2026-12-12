@@ -56,7 +56,7 @@ CFGY = os.path.join(MODEL_DIR, "BS-Rofo-SW-Fixed.yaml")
 
 # ---------------- 缓存 / 数据 ----------------
 CACHE_DIR = os.environ.get("BSR_CACHE_DIR",
-                           r"D:\adofai-studio\audio-sep\bsr_train_cache")
+                           r"D:\adofai-diffusion\audio-sep\bsr_train_cache")
 TRAIN_ROOT = r"D:\last_bak\adofai_diffusion_before_setspeed\train_single"
 TARGET_SR = 44100          # BSR 模型采样率
 AUD_EXT = (".ogg", ".mp3", ".wav", ".flac")

@@ -14,9 +14,9 @@ const path = require('path');
 
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/studio-skin/index.html';
 const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
-const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\skinshot';
+const OUT = process.argv[4] || 'D:\\adofai-diffusion\\output\\logs\\skinshot';
 const PORT = 9335;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\skinshot-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\skinshot-profile';
 const W = 1560, H = 940;
 
 // ★ 垫在页面后面的那层"系统材质替身"：

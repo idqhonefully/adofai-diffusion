@@ -28,7 +28,7 @@ HOP_MS_ONSET = 1000.0 * HOP_ONSET / 22050.0   # ≈ 5.805 ms
 STEMS = ["bass", "drums", "other", "vocals", "guitar", "piano", "full"]
 
 BSR_CACHE_DIR = os.environ.get(
-    "BSR_CACHE_DIR", r"D:\adofai-studio\audio-sep\bsr_train_cache")
+    "BSR_CACHE_DIR", r"D:\adofai-diffusion\audio-sep\bsr_train_cache")
 
 
 def bsr_cache_path(audio_path, cache_dir=BSR_CACHE_DIR):

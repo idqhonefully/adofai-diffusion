@@ -21,12 +21,12 @@ import sys
 import time
 
 HOST = r"D:\dotnet\sdk10\dotnet.exe"
-DEBUG_DIR = r"D:\adofai-studio\app-cs\out\Debug\net10.0-windows"
-PUBLISH_EXE = (r"D:\adofai-studio\app-cs\out\Release\net10.0-windows"
-               r"\win-x64\publish\AdofaiStudio.exe")
-DLL = os.path.join(DEBUG_DIR, "AdofaiStudio.dll")
-EXE = os.path.join(DEBUG_DIR, "AdofaiStudio.exe")
-LOG = r"D:\adofai-studio\app-cs\logs\app.log"
+DEBUG_DIR = r"D:\adofai-diffusion\app-cs\out\Debug\net10.0-windows"
+PUBLISH_EXE = (r"D:\adofai-diffusion\app-cs\out\Release\net10.0-windows"
+               r"\win-x64\publish\AdofaiDiffusion.exe")
+DLL = os.path.join(DEBUG_DIR, "AdofaiDiffusion.dll")
+EXE = os.path.join(DEBUG_DIR, "AdofaiDiffusion.exe")
+LOG = r"D:\adofai-diffusion\app-cs\logs\app.log"
 
 USE_PUBLISH = "--publish" in sys.argv
 USE_EXE = "--exe" in sys.argv or USE_PUBLISH

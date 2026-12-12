@@ -1,4 +1,4 @@
-# ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+# ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 # -*- coding: utf-8 -*-
 """osn1_stemjson.py — torch-free 移植 extract_timestamps.py（用户「我的程序」）
 

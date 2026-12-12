@@ -14,9 +14,9 @@ const URLS = process.argv.slice(2).length ? process.argv.slice(2)
   : ['http://127.0.0.1:8766/workbench/index.html',
      'http://127.0.0.1:8766/studio-skin/index.html'];
 const CHROME = process.env.XK_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
-const OUT = process.env.XK_OUT || 'D:\\adofai-studio\\output\\logs\\xkprobe';
+const OUT = process.env.XK_OUT || 'D:\\adofai-diffusion\\output\\logs\\xkprobe';
 const PORT = 9337;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\xkprobe-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\xkprobe-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -47,7 +47,7 @@ HWND_TOPMOST = ctypes.c_void_p(-1)
 SWP_NOSIZE, SWP_NOACTIVATE, SWP_SHOWWINDOW = 0x0001, 0x0010, 0x0040
 
 SRCCOPY = 0x00CC0020
-TITLE = "ADOFAI Studio"
+TITLE = "ADOFAI Diffusion"
 
 
 def grab_region(x, y, w, h):

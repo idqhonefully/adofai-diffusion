@@ -1,4 +1,4 @@
-/* shell-ui.js —— ADOFAI Studio 的 Win11 / Fluent 观感层（图标 + 材质过场）
+/* shell-ui.js —— ADOFAI Diffusion 的 Win11 / Fluent 观感层（图标 + 材质过场）
  * ============================================================================
  * 放在 gui/ 根下，由 gui/index.html 与 gui/workbench/index.html **共同**加载，
  * 必须在页面自己的业务脚本之前跑（app.js 会直接调 window.ShellUI）。

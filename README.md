@@ -1,4 +1,4 @@
-# ADOFAI Studio
+# ADOFAI Diffusion
 
 把 **歌曲音频（ogg/mp3）** 变成 **A Dance of Fire and Ice（冰与火之舞）** 的可游玩谱面
 （`.adofai`），并能**立刻在浏览器里看见、听见采音对不对**。
@@ -29,7 +29,7 @@ gui/                   Web 前端 + Python 后端
   studio-skin/         皮肤（C# 不 serve，仅供对照）
   tools/               探针 / 验收 / 头像生成脚本
 app-cs/                C# / .NET 桌面壳（WPF + WebView2）
-  src/AdofaiStudio.App/       壳本体（含 Paths.cs 工程根定位、Services/ 桥接与 sidecar 管理）
+  src/AdofaiDiffusion.App/       壳本体（含 Paths.cs 工程根定位、Services/ 桥接与 sidecar 管理）
   src/AdofaiOrt/              推理引擎（独立 exe，torch-free 的 ONNX Runtime 宿主）
   src/BsrInference/           分离 / 采点 / 转谱三个会话封装（含显存常驻 cache）
   Directory.Build.props / nuget.config / 启动-C#壳.bat   构建配置
@@ -79,7 +79,7 @@ python backend.py            # 起本地 HTTP（端口见实现；默认 8766）
 
 ```
 cd app-cs
-dotnet publish src/AdofaiStudio.App -c Release \
+dotnet publish src/AdofaiDiffusion.App -c Release \
     --self-contained true -p:PublishSingleFile=true
 # 产物为单文件 exe，放到包含 gui/ + audio-sep/ + chartgen/ 的目录即可运行
 ```

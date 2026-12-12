@@ -30,8 +30,8 @@ const path = require('path');
 
 const CHROME = process.argv[2] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9337;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\iconfontcheck-profile';
-const OUTDIR = 'D:\\adofai-studio\\output\\.tmp';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\iconfontcheck-profile';
+const OUTDIR = 'D:\\adofai-diffusion\\output\\.tmp';
 const SHELL_UI = path.join(__dirname, '..', 'shell-ui.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

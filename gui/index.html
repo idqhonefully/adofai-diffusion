@@ -1,10 +1,10 @@
-<!-- ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio -->
+<!-- ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADOFAI Studio</title>
+<title>ADOFAI Diffusion</title>
   <script>
     /* [SOLID-HEAD] 实色档首帧：在样式生效前把 data-material 设好，避免先按半透主题画一帧再跳实色。
        与宿主 ThemeInjectJs 的 data-theme 同理，值来自 localStorage（切材质时由页面写入）。 */
@@ -1192,7 +1192,7 @@
 </head>
 <body>
   <div id="titlebar">
-    <div class="title">ADOFAI Studio</div>
+    <div class="title">ADOFAI Diffusion</div>
     <div class="spacer"></div>
     <button class="tb-btn" id="ibAbout" title="参数说明 / 关于" data-ico="info"></button>
     <div class="win-btns">
@@ -3208,7 +3208,7 @@
         '<div class="kv"><div class="k">Python</div><div class="v">'+esc(d.py_ver||"")+'</div></div>';
     }
     var ac = $("aboutCard"); if(ac){
-      ac.innerHTML = '<div class="kv"><div class="k">应用</div><div class="v">'+esc(d.app||"ADOFAI Studio")+'</div></div>'+
+      ac.innerHTML = '<div class="kv"><div class="k">应用</div><div class="v">'+esc(d.app||"ADOFAI Diffusion")+'</div></div>'+
         '<div class="kv"><div class="k">项目目录</div><div class="v">'+esc(d.studio_dir||"")+'</div></div>'+
         '<div class="kv"><div class="k">网关地址</div><div class="v">'+esc(d.gateway||"")+'</div></div>'+
         '<div class="kv"><div class="k">引擎端口</div><div class="v">'+esc(d.sidecar||"")+'</div></div>';

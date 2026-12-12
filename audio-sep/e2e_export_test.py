@@ -1,9 +1,9 @@
 import sys, os, json
-sys.path.insert(0, "D:/adofai-studio/chartgen")
+sys.path.insert(0, "D:/adofai-diffusion/chartgen")
 from sidecar.session import Session
 
-JSON = "D:/adofai-studio/audio-sep/test_mix_timestamps.json"
-OUT = "D:/adofai-studio/audio-sep/test_export"
+JSON = "D:/adofai-diffusion/audio-sep/test_mix_timestamps.json"
+OUT = "D:/adofai-diffusion/audio-sep/test_export"
 
 s = Session()
 r = s.load(JSON)

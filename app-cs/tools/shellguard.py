@@ -2,7 +2,7 @@
 """shellguard.py —— publish 前的守卫：谁在跑壳？现在能不能 publish？该收哪些测试实例？
 
 为什么需要它（这坑踩过两次）：主人的壳跑的就是 publish 那两份文件
-（`out/Release/.../publish/AdofaiStudio.dll|.exe`），**壳开着的时候 publish 会在拷贝阶段
+（`out/Release/.../publish/AdofaiDiffusion.dll|.exe`），**壳开着的时候 publish 会在拷贝阶段
 失败**（MSB3026），还可能留下半新半旧的混合产物 —— 那比"没 publish"更糟，因为
 启动器会照常启动它、而里面是两份不同版本的东西。
 
@@ -10,11 +10,11 @@
 主人自己双击起来的**永远没有**。所以"某 PID 自己监听着 CDP 端口"就是**我起的**的可靠指纹
 —— 比"启动时间新不新"靠谱（主人也可能刚开 5 分钟）。
 
-🔴 **但调试口的 owner 不是 AdofaiStudio 自己，而是它的 WebView2 子进程**
+🔴 **但调试口的 owner 不是 AdofaiDiffusion 自己，而是它的 WebView2 子进程**
 （`msedgewebview2.exe`）—— 于是第一版"`pid in cdp_pids`"永远不成立，
 `--kill-mine` 会宣布"没有我起的实例"、什么都不干（我自己的测试壳就这么漏在了外面，
 还顺带把 publish 锁住了）。所以这里**按父子关系判**：CDP 端口 owner 是某个
-AdofaiStudio 的**后代** ⇒ 那个壳就是我起的。父表取不到时退回旧的直接匹配（宁可少杀，不可错杀）。
+AdofaiDiffusion 的**后代** ⇒ 那个壳就是我起的。父表取不到时退回旧的直接匹配（宁可少杀，不可错杀）。
 
 用法：
   # 看一眼：谁在跑、占着哪份产物、现在能不能 publish
@@ -42,9 +42,9 @@ APPCS = os.path.dirname(HERE)
 #    所以下面还加了"一份都没找到就报警"的自检。
 ROOT = os.path.dirname(APPCS)
 ARTIFACTS = [
-    ("publish/AdofaiStudio.dll", "app-cs/out/Release/net10.0-windows/win-x64/publish/AdofaiStudio.dll"),
-    ("publish/AdofaiStudio.exe", "app-cs/out/Release/net10.0-windows/win-x64/publish/AdofaiStudio.exe"),
-    ("Debug/AdofaiStudio.dll", "app-cs/out/Debug/net10.0-windows/AdofaiStudio.dll"),
+    ("publish/AdofaiDiffusion.dll", "app-cs/out/Release/net10.0-windows/win-x64/publish/AdofaiDiffusion.dll"),
+    ("publish/AdofaiDiffusion.exe", "app-cs/out/Release/net10.0-windows/win-x64/publish/AdofaiDiffusion.exe"),
+    ("Debug/AdofaiDiffusion.dll", "app-cs/out/Debug/net10.0-windows/AdofaiDiffusion.dll"),
 ]
 
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -56,7 +56,7 @@ class FILETIME(ctypes.Structure):
 
 
 def shell_pids():
-    """当前在跑的 AdofaiStudio.exe 的 PID 列表（Windows 没有 pgrep，走 tasklist）。"""
+    """当前在跑的 AdofaiDiffusion.exe 的 PID 列表（Windows 没有 pgrep，走 tasklist）。"""
     try:
         # 🔴 不能写 text=True —— 中文 Windows 的 tasklist/netstat 走的是 OEM 码页（GBK 936），
         #    按 utf-8 解会直接 UnicodeDecodeError（本工具第一版就死在这，崩在 threading 里、
@@ -64,7 +64,7 @@ def shell_pids():
         #    这里只解析 ASCII 记号（进程名 / 端口 / PID），所以 errors="replace" 足够：
         #    中文提示语变替换符无所谓，ASCII 一个不丢。
         out = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq AdofaiStudio.exe", "/FO", "CSV", "/NH"],
+            ["tasklist", "/FI", "IMAGENAME eq AdofaiDiffusion.exe", "/FO", "CSV", "/NH"],
             capture_output=True, encoding="utf-8", errors="replace", timeout=15,
         ).stdout
     except Exception:
@@ -72,7 +72,7 @@ def shell_pids():
     pids = []
     for line in out.splitlines():
         parts = [x.strip('"') for x in line.split('","')]
-        if len(parts) > 1 and parts[0] == "AdofaiStudio.exe":
+        if len(parts) > 1 and parts[0] == "AdofaiDiffusion.exe":
             try:
                 pids.append(int(parts[1]))
             except ValueError:
@@ -185,7 +185,7 @@ def listening_pids(port):
 def mine_shells(pids, cdp_pids, pmap):
     """哪些**壳** PID 是我起的（= 它自己 / 它的后代正监听着调试口）。
 
-    🔴 为什么不能直接判 `pid in cdp_pids`：监听 9222 的**不是** `AdofaiStudio.exe`，
+    🔴 为什么不能直接判 `pid in cdp_pids`：监听 9222 的**不是** `AdofaiDiffusion.exe`，
        而是它的 WebView2 子进程 `msedgewebview2.exe`（实测 owner PID 就是它）。
        于是第一版守卫把**我自己带调试口起的测试壳**判成"主人的"，`--kill-mine` 干站着不动 ——
        **守卫漏报比不报更危险**：我会以为收干净了，接着去 publish，撞上文件锁。

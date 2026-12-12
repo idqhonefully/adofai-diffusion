@@ -2,7 +2,7 @@
 
 和 run-probe.py 的区别：这个探针**不收尸**，因为接力棒要交给 node 探针
 （uicheck.js / importprobe.js），它们要对着 C# 壳自己供出来的 8766 跑回归。
-收尸由调用方最后手动做（taskkill /IM AdofaiStudio.exe）。
+收尸由调用方最后手动做（taskkill /IM AdofaiDiffusion.exe）。
 
 用法：python shell-up.py [最长等待秒数]
 """
@@ -13,8 +13,8 @@ import time
 import urllib.error
 import urllib.request
 
-EXE = r"D:\adofai-studio\app-cs\out\Debug\net10.0-windows\AdofaiStudio.exe"
-LOG = r"D:\adofai-studio\app-cs\logs\app.log"
+EXE = r"D:\adofai-diffusion\app-cs\out\Debug\net10.0-windows\AdofaiDiffusion.exe"
+LOG = r"D:\adofai-diffusion\app-cs\logs\app.log"
 
 WAIT = int(sys.argv[1]) if len(sys.argv) > 1 else 90
 

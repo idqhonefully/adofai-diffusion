@@ -88,7 +88,7 @@ await wait(260);
 // —— 喂真实宿主消息（结构与 HostApi 回的一致）——
 window.__devHostMsg({
   type: 'stems',
-  job: 'D:/adofai-studio/output/.work/FallenEra_1789790176',
+  job: 'D:/adofai-diffusion/output/.work/FallenEra_1789790176',
   items: [
     { name: 'input_bass.wav', path: 'D:/x/stems/input_bass.wav' },
     { name: 'input_drums.wav', path: 'D:/x/stems/input_drums.wav' },

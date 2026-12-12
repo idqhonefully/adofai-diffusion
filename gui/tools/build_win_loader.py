@@ -21,9 +21,9 @@ is the only way to get a byte-faithful spinner.
   The reference demo the user supplied also uses the full U+E052..E0CB range.
 
 Outputs go to BOTH the dev tree and the portable package tree, because the running app
-serves gui/ from the package (D:/adofai-studio_C/gui).
+serves gui/ from the package (D:/adofai-diffusion_C/gui).
 
-Run:  D:/adofai-studio/audio-sep/runtime/python.exe gui/tools/build_win_loader.py
+Run:  D:/adofai-diffusion/audio-sep/runtime/python.exe gui/tools/build_win_loader.py
 
 Rendering rules (learned the hard way):
   * Every frame MUST be drawn at the SAME anchor (font metrics, anchor="mm").
@@ -45,18 +45,18 @@ CANDIDATES = [
 FONT = next((p for p in CANDIDATES if os.path.exists(p)), None)
 
 # ---- Win8/10 orbiting-dots spinner (used right next to the 开始生成 button) ----
-DEV = r"D:/adofai-studio/gui/loader8.webp"
-PKG = r"D:/adofai-studio_C/gui/loader8.webp"
-DEV_L = r"D:/adofai-studio/gui/loader8-light.webp"
-PKG_L = r"D:/adofai-studio_C/gui/loader8-light.webp"
+DEV = r"D:/adofai-diffusion/gui/loader8.webp"
+PKG = r"D:/adofai-diffusion_C/gui/loader8.webp"
+DEV_L = r"D:/adofai-diffusion/gui/loader8-light.webp"
+PKG_L = r"D:/adofai-diffusion_C/gui/loader8-light.webp"
 START, END = 0xE052, 0xE0CB      # official range; trailing blanks KEPT (see header)
 DUR = 33                         # ms/frame (~30fps, matches the reference demo default)
 CANVAS, FS, OUT = 160, 120, 128
 
 # ---- Win11 ProgressRing (stage-list "running" dot) ----
-WIN11_SRC = r"D:/adofai-studio/gui/loader.webp"   # official arc, white (from Windows11Loader.gif)
-WIN11_DEV = r"D:/adofai-studio/gui/loader11.webp"
-WIN11_PKG = r"D:/adofai-studio_C/gui/loader11.webp"
+WIN11_SRC = r"D:/adofai-diffusion/gui/loader.webp"   # official arc, white (from Windows11Loader.gif)
+WIN11_DEV = r"D:/adofai-diffusion/gui/loader11.webp"
+WIN11_PKG = r"D:/adofai-diffusion_C/gui/loader11.webp"
 WIN11_OUT = 64            # 16px on screen => 4x, crisp on HiDPI
 
 # 🔴 Tint colours MUST track shell-ui.css's --fl-accent (dark / light blocks).

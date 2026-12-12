@@ -6,9 +6,9 @@
 """
 import http.server, socketserver, json, os, subprocess, sys, re, time
 
-CACHE_DIR   = r"D:\adofai-studio\audio-sep\bsr_train_cache"
-PRE_LOG    = r"D:\adofai-studio\audio-sep\bsr_precompute_7ch.log"
-TRAIN_LOG  = r"D:\adofai-studio\audio-sep\bsr_train.log"
+CACHE_DIR   = r"D:\adofai-diffusion\audio-sep\bsr_train_cache"
+PRE_LOG    = r"D:\adofai-diffusion\audio-sep\bsr_precompute_7ch.log"
+TRAIN_LOG  = r"D:\adofai-diffusion\audio-sep\bsr_train.log"
 TARGET     = 264
 EPOCHS     = 80
 BATCHES    = 979          # 每 epoch 批数(实测)

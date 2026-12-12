@@ -31,9 +31,9 @@ u.IsIconic.restype = ctypes.c_bool
 u.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(wt.RECT)]
 u.GetForegroundWindow.restype = ctypes.c_void_p
 
-out = subprocess.run(["tasklist", "-FI", "IMAGENAME eq AdofaiStudio.exe", "/FO", "CSV", "/NH"],
+out = subprocess.run(["tasklist", "-FI", "IMAGENAME eq AdofaiDiffusion.exe", "/FO", "CSV", "/NH"],
                      capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-print("=== AdofaiStudio.exe 进程 ===")
+print("=== AdofaiDiffusion.exe 进程 ===")
 print(out.strip() or "（没有）")
 
 pids = []

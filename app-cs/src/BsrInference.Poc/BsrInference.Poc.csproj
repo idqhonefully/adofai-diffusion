@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>BsrInference.Poc</AssemblyName>
-    <RootNamespace>AdofaiStudio.BsrInference.Poc</RootNamespace>
+    <RootNamespace>AdofaiDiffusion.BsrInference.Poc</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>

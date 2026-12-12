@@ -22,10 +22,10 @@ const http = require('http');
 const fs = require('fs');
 
 const URL = process.argv[2] || 'http://127.0.0.1:8896/studio-skin/index.html';
-const SAMPLE = process.argv[3] || 'D:\\adofai-studio\\chartgen\\samples\\Automaton_Waltz.mid';
+const SAMPLE = process.argv[3] || 'D:\\adofai-diffusion\\chartgen\\samples\\Automaton_Waltz.mid';
 const CHROME = process.env.VL_CHROME || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9345;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\visuallag-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\visuallag-profile';
 const W = 1280, H = 800;
 const PROBE_MS = 3000;   // 每次播放观察窗（必须 > 1500ms 的兜底生效门槛）
 

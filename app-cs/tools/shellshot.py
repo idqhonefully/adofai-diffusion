@@ -207,7 +207,7 @@ def save_png(path: str, w: int, h: int, bgra: bytes, alpha_to_black: bool = True
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--title", default="ADOFAI Studio")
+    ap.add_argument("--title", default="ADOFAI Diffusion")
     ap.add_argument("-o", "--out", default="")
     ap.add_argument("--mode", choices=["auto", "window", "screen"], default="auto")
     ap.add_argument("--crop-top", type=int, default=0, help="只保留顶部 N 物理像素")

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// MuScriptor 转谱 ONNX 推理会话（C# 版，替代 Python mus_env 的 onnxruntime）。

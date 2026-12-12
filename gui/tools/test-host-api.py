@@ -5,7 +5,7 @@ do_train_info / apply_material 跑一遍，读回它们投给网页的 JSON 逐�
 
 ⚠ 会临时改写 gui_main.UI_PREFS_FILE 指向临时文件，**不动主人真实的 ui-prefs.json**。
 
-用法：D:/adofai-studio/python313/python.exe tools/test-host-api.py
+用法：D:/adofai-diffusion/python313/python.exe tools/test-host-api.py
 """
 import json
 import os

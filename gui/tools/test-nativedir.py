@@ -123,7 +123,7 @@ def main():
     chk("A3 lParam 落在 offset 48", off.get("lParam") == 48, "lParam@%s" % off.get("lParam"))
 
     # ---------- B. 正常选目录（这条就是真机上炸掉的那条） ----------
-    fake = FakeShell(pidl=0x1234, path=r"D:\adofai-studio\output\导出测试")
+    fake = FakeShell(pidl=0x1234, path=r"D:\adofai-diffusion\output\导出测试")
     ole = FakeOle()
     ns["shell32"] = fake
     ns["ole32"] = ole
@@ -134,7 +134,7 @@ def main():
         got, err = None, "%s: %s" % (type(e).__name__, e)
     chk("B1 native_open_dir() 走完全程不抛异常",
         err is None, err or "ok")
-    chk("B2 返回选中的目录路径", got == r"D:\adofai-studio\output\导出测试", repr(got))
+    chk("B2 返回选中的目录路径", got == r"D:\adofai-diffusion\output\导出测试", repr(got))
     chk("B3 真的调了 SHBrowseForFolderW", fake.calls and fake.calls[0] == "browse",
         repr(fake.calls))
     chk("B4 拿到的 pidl 被 CoTaskMemFree 释放（不漏内存）", ole.freed == [0x1234],

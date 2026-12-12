@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// 低内存旋钮（env 守卫，默认全关 ⇒ 行为与历史一致）：

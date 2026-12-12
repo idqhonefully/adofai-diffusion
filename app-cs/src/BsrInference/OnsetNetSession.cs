@@ -1,7 +1,7 @@
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// OnsetNet ONNX 推理会话（C# 版，替代 Python 的 get_osn1_session + onnxruntime 调用）。

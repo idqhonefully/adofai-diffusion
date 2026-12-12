@@ -1,4 +1,4 @@
-using AdofaiStudio.BsrInference;
+using AdofaiDiffusion.BsrInference;
 using System.Text;
 
 // 钉死 stdout 为 UTF-8：dotnet 宿主在管道重定向（被 Python subprocess 调用）时，
@@ -209,7 +209,7 @@ int CmdMuscriptorServe(string[] a, bool useCuda)
     return 0;
 }
 
-// 默认 meta 路径：相对 bundle 根定位，彻底告别写死 D:\adofai-studio。
+// 默认 meta 路径：相对 bundle 根定位，彻底告别写死 D:\adofai-diffusion。
 // AdofaiOrt.exe 位于 <bundle>/app-cs/out/Release/net10.0/，向上 4 层到 bundle 根，
 // 再进 audio-sep/onnx_poc/_split_meta_g2.json。正常流程下 Python 会传绝对 meta，此值仅兜底。
 static string MetaPathDefault()

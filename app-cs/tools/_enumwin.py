@@ -20,7 +20,7 @@ u.GetForegroundWindow.restype = ctypes.c_void_p
 u.IsWindowEnabled.argtypes = [ctypes.c_void_p]
 u.IsWindowEnabled.restype = ctypes.c_bool
 
-hwnd = u.FindWindowW(None, "ADOFAI Studio")
+hwnd = u.FindWindowW(None, "ADOFAI Diffusion")
 print("壳 hwnd = %s" % (hex(hwnd) if hwnd else None))
 pid = wt.DWORD()
 u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))

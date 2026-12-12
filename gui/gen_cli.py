@@ -148,7 +148,7 @@ def generated_payload(info, st):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ADOFAI Studio 生成链路 CLI 桥")
+    ap = argparse.ArgumentParser(description="ADOFAI Diffusion 生成链路 CLI 桥")
     ap.add_argument("audio", help="输入音频绝对路径")
     ap.add_argument("size", nargs="?", default="medium",
                     choices=("small", "medium", "large"),

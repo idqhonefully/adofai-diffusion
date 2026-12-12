@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace AdofaiStudio.Services;
+namespace AdofaiDiffusion.Services;
 
 /// <summary>
 /// 宿主侧数据源 —— 对齐老壳 gui_main.py 里的那一批 do_* / send_history 函数。
@@ -298,7 +298,7 @@ public static class HostApi
     }
 
     public const string ExplainTemplate = """
-# ADOFAI Studio 说明
+# ADOFAI Diffusion 说明
 
 在这里写你的说明文档，保存成 **UTF-8** 的 `.md`，回到「关于」页就会自动渲染。
 

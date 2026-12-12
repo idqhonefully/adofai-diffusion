@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace AdofaiStudio.BsrInference;
+namespace AdofaiDiffusion.BsrInference;
 
 /// <summary>
 /// 自带 radix-2 迭代 FFT（不加 Math.NET，保持依赖最小）。

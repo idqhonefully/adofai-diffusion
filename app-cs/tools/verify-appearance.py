@@ -38,10 +38,10 @@ import subprocess
 import sys
 import time
 
-ROOT = r"D:\adofai-studio"
+ROOT = r"D:\adofai-diffusion"
 PY = os.path.join(ROOT, "python313", "python.exe")
 PUB = os.path.join(ROOT, r"app-cs\out\Release\net10.0-windows\win-x64\publish")
-EXE = os.path.join(PUB, "AdofaiStudio.exe")
+EXE = os.path.join(PUB, "AdofaiDiffusion.exe")
 PREFS = os.path.join(ROOT, "output", "ui-prefs.json")
 LOG = os.path.join(ROOT, "app-cs", "logs", "app.log")
 SHOT = os.path.join(ROOT, "app-cs", "tools", "shellshot.py")
@@ -49,7 +49,7 @@ PNGPROBE = os.path.join(ROOT, "gui", "tools", "pngprobe.py")
 CDP = os.path.join(ROOT, "app-cs", "tools", "shellcdp.mjs")
 OUT = os.path.join(ROOT, "output", "logs", "appearance")
 NODE = r"C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-3\node.exe"
-TITLE = "ADOFAI Studio"
+TITLE = "ADOFAI Diffusion"
 
 DARK_BASE = (14, 17, 22)      # #0E1116
 LIGHT_BASE = (243, 243, 243)  # #F3F3F3

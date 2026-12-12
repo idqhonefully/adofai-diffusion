@@ -1,11 +1,11 @@
-# ADOFAI Studio 说明
+# ADOFAI Diffusion 说明
 
 > 这是「关于」页渲染的说明文档。下面是一份**草稿**，按你的习惯改完即可发布。
 > 改完保存（UTF-8）回到本页会自动刷新 —— 不用重开程序。
 
 ## 这是什么
 
-ADOFAI Studio 把一个音频文件自动转成 **ADOFAI（《A Dance of Fire and Ice》）谱面**。
+ADOFAI Diffusion 把一个音频文件自动转成 **ADOFAI（《A Dance of Fire and Ice》）谱面**。
 
 - **输入**：一首歌（mp3 / wav / ogg / flac 等）
 - **输出**：一个 `.adofai` 谱面文件，直接放进游戏的自定义关卡目录就能玩

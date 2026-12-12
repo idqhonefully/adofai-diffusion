@@ -3,7 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
-namespace AdofaiStudio.Services;
+namespace AdofaiDiffusion.Services;
 
 /// <summary>
 /// chartgen sidecar 的进程管理 —— 对齐老壳 Python 侧 backend.py 的
@@ -144,7 +144,7 @@ public static class Sidecar
                 {
                     var nm = Gateway.ProcessNameOf(holder.Value);
                     var mine = nm.StartsWith("python", StringComparison.OrdinalIgnoreCase)
-                               || nm.StartsWith("AdofaiStudio", StringComparison.OrdinalIgnoreCase);
+                               || nm.StartsWith("AdofaiDiffusion", StringComparison.OrdinalIgnoreCase);
                     if (mine)
                     {
                         Log.Write($"端口 {Paths.SidecarPort} 上是僵死的 {nm}(pid={holder})，清掉后重起");
@@ -245,7 +245,7 @@ public static class Sidecar
         if (holder is null) return;
         var nm = Gateway.ProcessNameOf(holder.Value);
         if (nm.StartsWith("python", StringComparison.OrdinalIgnoreCase)
-            || nm.StartsWith("AdofaiStudio", StringComparison.OrdinalIgnoreCase))
+            || nm.StartsWith("AdofaiDiffusion", StringComparison.OrdinalIgnoreCase))
             return;
         var np = Paths.PickAlternativePort(Paths.SidecarPort + 1);
         Log.Write($"端口 {Paths.SidecarPort} 被别的程序占着（{nm} pid={holder}）—— 自动改用到 {np}");
@@ -284,7 +284,7 @@ public static class Sidecar
         long pySize = -1;
         try { pySize = new FileInfo(PythonExe).Length; } catch { /* 忽略 */ }
         var listeners = Paths.SidecarPort.ToString();
-        WriteLog("=== ADOFAI Studio · 谱面引擎(sidecar) 启动 ===");
+        WriteLog("=== ADOFAI Diffusion · 谱面引擎(sidecar) 启动 ===");
         WriteLog($"time    : {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         WriteLog($"engine  : {PythonExe} | {pySize} B");
         WriteLog($"chartgen: {Paths.ChartgenDir}");
@@ -338,13 +338,17 @@ public static class Sidecar
 
     public static void Stop()
     {
-        lock (_sync)
-        {
-            if (_proc is null) return;
-            try { _proc.Kill(); } catch { /* 忽略 */ }
-            _proc = null;
-            CloseLog();
-            Log.Write("sidecar 已停止");
-        }
+        // 🔴 这里**故意不取 _sync**：Start() 是整段持锁的（含最长 180s 的就绪等待循环），
+        //    而 Stop() 是在窗口 Closed 里由 UI 线程调的 —— 一旦去等锁，关窗口就变成假死：
+        //    窗口点不掉、看起来像卡死，实际是在等一个 3 分钟的循环。
+        //    所以只取出引用就动手；Start() 那侧下一次轮询会看到 HasExited 自行退出并记日志。
+        var p = _proc;
+        if (p is null) return;
+        _proc = null;
+        // 整个进程树：sidecar 在推理/分离时会再拉起 AdofaiOrt.exe 之类的子进程，
+        // 只杀父进程的话它们会变成孤儿继续占显存（本机实测过，别退回去）。
+        try { p.Kill(entireProcessTree: true); } catch { /* 已经退了就算了 */ }
+        CloseLog();
+        Log.Write("sidecar 已停止");
     }
 }

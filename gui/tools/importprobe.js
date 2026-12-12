@@ -24,7 +24,7 @@ const fs = require('fs');
 const URL_ = process.argv[2] || 'http://127.0.0.1:8766/index.html';
 const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9334;
-const UDD = process.env.IMPORTPROBE_UDD || 'D:\\adofai-studio\\output\\.tmp\\importprobe-profile';
+const UDD = process.env.IMPORTPROBE_UDD || 'D:\\adofai-diffusion\\output\\.tmp\\importprobe-profile';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {
@@ -822,8 +822,8 @@ const MD_SAMPLE = [
   await feed({
     type: 'appinfo',
     data: {
-      app: 'ADOFAI Studio', studio_dir: 'D:\\adofai-studio', output_dir: 'D:\\adofai-studio\\output',
-      audio_sep_dir: 'D:\\adofai-studio\\audio-sep', chartgen_dir: 'D:\\adofai-studio\\chartgen',
+      app: 'ADOFAI Diffusion', studio_dir: 'D:\\adofai-diffusion', output_dir: 'D:\\adofai-diffusion\\output',
+      audio_sep_dir: 'D:\\adofai-diffusion\\audio-sep', chartgen_dir: 'D:\\adofai-diffusion\\chartgen',
       gateway: 'http://127.0.0.1:8766', sidecar: '127.0.0.1:8765', py_ver: '3.13.12',
       material: 'acrylic',
       // ★ 2026-09-22：深色 / 浅色由宿主给两样 ——
@@ -1114,7 +1114,7 @@ const MD_SAMPLE = [
   check('★ 列表取得失败时不留空白（明确报错文案）',
     p.wbEmptyShown === true && /工程列表取得失败|无法连接后端/.test(p.wbEmptyText), p.wbEmptyText);
 
-  await feed({ type: 'midis', items: [], count: 0, work_dir: 'D:\\adofai-studio\\output\\.work' });
+  await feed({ type: 'midis', items: [], count: 0, work_dir: 'D:\\adofai-diffusion\\output\\.work' });
   p = await probe();
   check('★ 无历史：显示拦阻卡', p.wbEmptyShown === true);  check('★ 无历史：不显示选择列表', p.wbPickShown === false || p.wbPickShown === null);
   check('★ 无历史：「前往工作台」按钮禁用（进不去主界面）', p.wbBtnDisabled === true);
@@ -1164,12 +1164,12 @@ const MD_SAMPLE = [
 
   await feed({
     type: 'explain', ok: false, path: '',
-    candidates: ['D:\\adofai-studio\\gui\\explain.md', 'D:\\adofai-studio\\explain.md'],
+    candidates: ['D:\\adofai-diffusion\\gui\\explain.md', 'D:\\adofai-diffusion\\explain.md'],
   });
   p = await probe();
   check('★ 没有 explain.md 时显示缺件提示', p.explainMissingShown === true);
   check('★ 缺件时把"该放哪儿"写清楚（首选路径）',
-    p.explainPath === 'D:\\adofai-studio\\gui\\explain.md', p.explainPath);
+    p.explainPath === 'D:\\adofai-diffusion\\gui\\explain.md', p.explainPath);
   check('缺件时给「按此路径新建模板」与「打开所在目录」两个按钮',
     (await ev('!!document.getElementById("mkExplainBtn") && !!document.getElementById("openExplainDir")')) === true);
   // ★ 2026-09-26 主人裁定（拿截图质问）：关于页**不许**再写
@@ -1184,17 +1184,17 @@ const MD_SAMPLE = [
   s = await sent();
   const mk = s.filter((x) => x.type === 'mkexplain');
   check('点「新建模板」会发 mkexplain 且带上目标路径',
-    mk.length === 1 && mk[0].path === 'D:\\adofai-studio\\gui\\explain.md', JSON.stringify(s));
+    mk.length === 1 && mk[0].path === 'D:\\adofai-diffusion\\gui\\explain.md', JSON.stringify(s));
   // ⚠ 顺序要紧：清空必须在 feed **之前**。第一版写成 feed→clearSent→sleep→读，
   //   结果把"写入成功会自动重新读取"的那条 getexplain 亲手清掉了，白报一次失败。
   await clearSent();
-  await feed({ type: 'explain_written', ok: true, path: 'D:\\adofai-studio\\gui\\explain.md' });
+  await feed({ type: 'explain_written', ok: true, path: 'D:\\adofai-diffusion\\gui\\explain.md' });
   await sleep(150);
   const reRead = await sent();
   check('写入成功后自动重新读取（getexplain）', reRead.some((x) => x.type === 'getexplain'),
     JSON.stringify(reRead.map((x) => x.type)));
 
-  await feed({ type: 'explain', ok: true, path: 'D:\\adofai-studio\\gui\\explain.md', text: MD_SAMPLE, size: '1.2 KB' });
+  await feed({ type: 'explain', ok: true, path: 'D:\\adofai-diffusion\\gui\\explain.md', text: MD_SAMPLE, size: '1.2 KB' });
   p = await probe();
   check('★ 有文件时隐藏缺件提示', p.explainMissingShown === false);
   // ★ 正常态整页也不许出现"当前路径 / 按 Markdown 渲染"（缺件态那句"放到这个路径"是有用的指引，不算）
@@ -1202,7 +1202,7 @@ const MD_SAMPLE = [
     (await ev('(function(){var t=document.getElementById("page-about").textContent||"";'
       + 'return t.indexOf("当前路径")<0 && t.indexOf("按 Markdown")<0;})()')) === true);
   // ★ 2026-09-26 追加（主人第二次截图裁定「这句也不要的」）：关于页标题底下原来还有一行副标题 ——
-  //   "ADOFAI Studio —— Adofai-Chart-Generator 引擎 + 我们的 Mica 原生壳。"
+  //   "ADOFAI Diffusion —— Adofai-Chart-Generator 引擎 + 我们的 Mica 原生壳。"
   //   同属"自我署名 / 给开发者看"的口径（还写着"我们的"，而这是要发给别人的包）⇒ 整行删掉。
   //   下面这条是**负对照**：谁把那句写回来，立刻红。
   //   ⚠ 表达式必须是**单行**（CDP Runtime.evaluate 送多行模板串会 SyntaxError）。
@@ -1262,10 +1262,10 @@ const MD_SAMPLE = [
     type: 'traininfo',
     data: {
       script: '', script_ok: false,
-      script_candidates: ['D:\\adofai-studio\\audio-sep\\train_onset.py'],
+      script_candidates: ['D:\\adofai-diffusion\\audio-sep\\train_onset.py'],
       data_dir: '', audio_count: 0,
-      data_candidates: ['D:\\adofai-studio\\dataset\\melody'],
-      weights: [], py: 'D:\\adofai-studio\\audio-sep\\runtime\\python.exe',
+      data_candidates: ['D:\\adofai-diffusion\\dataset\\melody'],
+      weights: [], py: 'D:\\adofai-diffusion\\audio-sep\\runtime\\python.exe',
       gpu: { ok: true, name: 'NVIDIA GeForce RTX 4070 Laptop GPU', vram: '8188 MiB' },
     },
   });
@@ -1281,9 +1281,9 @@ const MD_SAMPLE = [
   await feed({
     type: 'traininfo',
     data: {
-      script: 'D:\\adofai-studio\\audio-sep\\train_onset.py', script_ok: true,
-      script_candidates: ['D:\\adofai-studio\\audio-sep\\train_onset.py'],
-      data_dir: 'D:\\adofai-studio\\dataset\\melody', audio_count: 100,
+      script: 'D:\\adofai-diffusion\\audio-sep\\train_onset.py', script_ok: true,
+      script_candidates: ['D:\\adofai-diffusion\\audio-sep\\train_onset.py'],
+      data_dir: 'D:\\adofai-diffusion\\dataset\\melody', audio_count: 100,
       data_candidates: [], weights: ['a.pt', 'b.pt'],
       py: 'python.exe', gpu: { ok: true, name: 'RTX 4070', vram: '8188 MiB' },
     },

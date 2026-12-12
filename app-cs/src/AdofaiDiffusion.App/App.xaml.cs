@@ -3,11 +3,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 public partial class App : Application
 {
-    private const string MutexName = @"Local\AdofaiStudio.SingleInstance";
+    private const string MutexName = @"Local\AdofaiDiffusion.SingleInstance";
 
     private Mutex? _instance;
 
@@ -44,7 +44,7 @@ public partial class App : Application
         };
 
         var ver = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?";
-        Log.Write("============ 启动 ADOFAI Studio (C# 壳) v" + ver + " ============");
+        Log.Write("============ 启动 ADOFAI Diffusion (C# 壳) v" + ver + " ============");
         Log.Write("日志文件: " + Log.File);
 
         base.OnStartup(e);
@@ -56,7 +56,7 @@ public partial class App : Application
         MessageBox.Show(
             "界面线程出了个错，已经记进日志了：\n\n" + e.Exception.Message +
             "\n\n日志：" + Log.File,
-            "ADOFAI Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+            "ADOFAI Diffusion", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true; // 不闪退
     }
 

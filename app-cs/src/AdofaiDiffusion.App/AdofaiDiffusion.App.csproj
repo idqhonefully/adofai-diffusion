@@ -7,10 +7,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
-    <AssemblyName>AdofaiStudio</AssemblyName>
-    <RootNamespace>AdofaiStudio</RootNamespace>
+    <AssemblyName>AdofaiDiffusion</AssemblyName>
+    <RootNamespace>AdofaiDiffusion</RootNamespace>
     <Version>1.0.0</Version>
-    <Product>ADOFAI Studio</Product>
+    <Product>ADOFAI Diffusion</Product>
 
     <!-- 编译期产物路径统一在 ..\..\Directory.Build.props 里设（那里才够早） -->
 

@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion
-title ADOFAI Studio (C# 壳)
+title ADOFAI Diffusion (C# 壳)
 
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
@@ -11,9 +11,9 @@ set "DOTNET_HOST="
 where dotnet >nul 2>&1 && set "DOTNET_HOST=dotnet"
 if not defined DOTNET_HOST if defined DOTNET_ROOT if exist "%DOTNET_ROOT%\dotnet.exe" set "DOTNET_HOST=%DOTNET_ROOT%\dotnet.exe"
 
-set "SELF=%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiStudio.exe"
-set "DEV=%ROOT%out\Debug\net10.0-windows\AdofaiStudio.exe"
-set "DEVDLL=%ROOT%out\Debug\net10.0-windows\AdofaiStudio.dll"
+set "SELF=%ROOT%out\Release\net10.0-windows\win-x64\publish\AdofaiDiffusion.exe"
+set "DEV=%ROOT%out\Debug\net10.0-windows\AdofaiDiffusion.exe"
+set "DEVDLL=%ROOT%out\Debug\net10.0-windows\AdofaiDiffusion.dll"
 
 if /i "%~1"=="--help" goto :help
 
@@ -70,7 +70,7 @@ echo.
 echo [错误] 还没编译过，找不到可执行文件。
 echo.
 echo   编译命令：
-echo     cd /d "%ROOT%src\AdofaiStudio.App"
+echo     cd /d "%ROOT%src\AdofaiDiffusion.App"
 echo     dotnet publish -c Release -r win-x64 --self-contained true
 echo.
 pause
@@ -86,7 +86,7 @@ exit /b 0
 
 :help
 echo.
-echo ADOFAI Studio ^(C# 壳^) 启动器
+echo ADOFAI Diffusion ^(C# 壳^) 启动器
 echo.
 echo   双击    = 启动界面
 echo   --pick  = 只说这次会跑哪一份构建（不启动，排查用）

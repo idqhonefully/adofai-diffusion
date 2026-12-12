@@ -35,7 +35,7 @@ import threading
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]          # D:/adofai-studio
+ROOT = Path(__file__).resolve().parents[2]          # D:/adofai-diffusion
 AUDIOSEP = ROOT / "audio-sep"
 MUS_PY = AUDIOSEP / "mus_env" / "Scripts" / "python.exe"
 HYBRID = AUDIOSEP / "mus_hybrid.py"

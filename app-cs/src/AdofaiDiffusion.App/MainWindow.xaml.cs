@@ -11,12 +11,12 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Shell;
-using AdofaiStudio.Native;
-using AdofaiStudio.Services;
+using AdofaiDiffusion.Native;
+using AdofaiDiffusion.Services;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 /// <summary>
 /// C# 版原生壳 —— 对齐老壳 gui_main.py 的行为契约。
@@ -79,6 +79,9 @@ public partial class MainWindow : Window
     private int _hitTestInWindow;        // 落在本窗口内的命中测试次数（只统计窗口内的，别被窗外噪声吃掉）
     private int _hitTestMaxHits;         // 命中最大化按钮的次数（用来判定 Snap Layouts 这条路通不通）
 
+    /// <summary>窗口已开始关闭：此后一律不再往页面投消息（WebView2 已 dispose，投也投不到）。</summary>
+    private volatile bool _closing;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -90,7 +93,21 @@ public partial class MainWindow : Window
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
-        Closed += (_, _) => _gateway.Dispose();
+        // 🔴 关窗时必须把 sidecar（chartgen 的 python 子进程）一起收掉。
+        //    2026-12-10 实测：只 Dispose 网关，python.exe 会带着 8775 监听**独自活下去**
+        //    （退出后 tasklist 里还挂着），下次启动虽然会被 Start() 当"僵死的 python"清掉，
+        //    但在此之前它白吃内存、白占端口，用户开任务管理器就能看见一个莫名其妙的 python。
+        //    先挂 _closing 挡住后台线程还在往 WebView 投的消息，再回收。
+        //    🔴 置位必须放 Closing（收到 WM_CLOSE、可视化树还没卸）而不能只放 Closed：
+        //       WebView2 控件在 Closed 之前就随可视化树卸载自毁了 CoreWebView2，
+        //       这中间的 StateChanged 广播（zoomed=True/False）照样会撞 disposed（12-11 日志实测 2 条）。
+        Closing += (_, _) => { _closing = true; };
+        Closed += (_, _) =>
+        {
+            _closing = true;
+            try { _gateway.Dispose(); } catch { /* 忽略 */ }
+            try { Sidecar.Stop(); } catch { /* 忽略 */ }
+        };
 
         // 🔴 窗口状态改为「变化即广播」这一个唯一出口。
         //    以前只有"页面点了最大化按钮"那条路会发 winstate，于是用 Win+↑、拖到屏幕边缘
@@ -1436,7 +1453,7 @@ public partial class MainWindow : Window
                 "openAudio" => PickAudioFile(),
                 "openDir" => PickFolder(ArgString(args, 0, "title")),
                 "reveal" => RevealInExplorer(ArgString(args, 0) ?? ""),
-                "info" => new { version = "0.4.6", port = Paths.SidecarPort, electron = "ADOFAI Studio / WebView2" },
+                "info" => new { version = "0.4.6", port = Paths.SidecarPort, electron = "ADOFAI Diffusion / WebView2" },
                 "layoutGet" => ReadUiLayout(),
                 "layoutSet" => WriteUiLayout(ArgString(args, 0) ?? ""),
                 "backToImport" => BackToImport(),
@@ -1997,7 +2014,7 @@ public partial class MainWindow : Window
     /// <summary>
     /// 原生标题栏模式随文档注入的脚本：把页面自己画的那条标题栏**整条收掉**。
     ///
-    /// 为什么必须收：Windows 已经把「图标 + ADOFAI Studio + — ▢ ✕」画在标题栏里了，
+    /// 为什么必须收：Windows 已经把「图标 + ADOFAI Diffusion + — ▢ ✕」画在标题栏里了，
     /// 页面顶上再来一条一模一样的东西，窗口就顶着**两条**标题栏。
     ///
     /// 🔴 只作用于**壳内**：这段是随文档注入的，浏览器 / headless 探针打开同一个页面时看不到，
@@ -2377,6 +2394,10 @@ public partial class MainWindow : Window
 
     private void PostToWebRaw(string json)
     {
+        // 关窗瞬间 WebView2 已经 dispose，后台线程（模型下载进度、训练 stdout 读取）还在
+        // 按节拍投消息 —— 2026-12-10 实测一秒内刷了 90 条「cannot be accessed after ...
+        // disposed」，纯噪音且会盖掉真正有用的日志尾巴。窗口都要没了，直接静默丢弃。
+        if (_closing) return;
         try
         {
             _core?.PostWebMessageAsString(json);
@@ -2444,7 +2465,7 @@ public partial class MainWindow : Window
     {
         var d = new Dictionary<string, object?>
         {
-            ["app"] = "ADOFAI Studio",
+            ["app"] = "ADOFAI Diffusion",
             ["shell"] = "csharp-webview2",
             ["studio_dir"] = Paths.StudioRoot,
             ["output_dir"] = Paths.OutputDir,

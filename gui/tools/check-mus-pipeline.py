@@ -9,7 +9,7 @@
   · 关掉开关（ADOFAI_MUS_HYBRID=0）能不能回到原路径
 
 用 mus_env 解释器跑（要引到 audio-sep 的引擎）：
-    D:/adofai-studio/audio-sep/mus_env/Scripts/python.exe D:/adofai-studio/gui/tools/check-mus-pipeline.py
+    D:/adofai-diffusion/audio-sep/mus_env/Scripts/python.exe D:/adofai-diffusion/gui/tools/check-mus-pipeline.py
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-namespace AdofaiStudio;
+namespace AdofaiDiffusion;
 
 /// <summary>
 /// 一档界面明暗（深色 / 浅色）。对齐老壳 gui_main.py 里那条写死的 <c>set_dark(hwnd)</c> ——

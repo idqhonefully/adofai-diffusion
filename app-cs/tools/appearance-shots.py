@@ -29,17 +29,17 @@ import re
 import subprocess
 import time
 
-ROOT = r"D:\adofai-studio"
+ROOT = r"D:\adofai-diffusion"
 PY = os.path.join(ROOT, "python313", "python.exe")
 PUB = os.path.join(ROOT, r"app-cs\out\Release\net10.0-windows\win-x64\publish")
-EXE = os.path.join(PUB, "AdofaiStudio.exe")
+EXE = os.path.join(PUB, "AdofaiDiffusion.exe")
 PREFS = os.path.join(ROOT, "output", "ui-prefs.json")
 SHOT = os.path.join(ROOT, "app-cs", "tools", "shellshot.py")
 PNGPROBE = os.path.join(ROOT, "gui", "tools", "pngprobe.py")
 CDP = os.path.join(ROOT, "app-cs", "tools", "shellcdp.mjs")
 OUT = os.path.join(ROOT, "output", "logs", "appearance")
 NODE = r"C:\Users\Administrator\.workbuddy\binaries\node\versions\22.22.2-3\node.exe"
-TITLE = "ADOFAI Studio"
+TITLE = "ADOFAI Diffusion"
 
 # `--mode screen` 是从 GetWindowRect 的原点抓的，那个矩形比**可见**窗口边缘往外多
 # 约 4 物理像素（DWM 的不可见缩放边）⇒ 客户区原点要再内缩这么多。

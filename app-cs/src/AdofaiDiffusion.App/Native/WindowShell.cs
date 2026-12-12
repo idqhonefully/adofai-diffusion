@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace AdofaiStudio.Native;
+namespace AdofaiDiffusion.Native;
 
 /// <summary>
 /// 窗口的「系统集成」面 —— 让自绘标题栏的窗口在 Windows 眼里仍然是个正经窗口。

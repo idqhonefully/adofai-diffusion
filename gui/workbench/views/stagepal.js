@@ -1,4 +1,4 @@
-// ADOFAI Studio | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-studio
+// ADOFAI Diffusion | Copyright (c) 2026 iDQhonefully | Apache-2.0 | github.com/iDQhonefully/adofai-diffusion
 /* ==========================================================================
    stagepal.js —— 时间轴（段带 #tlwrap / 全曲条 #ovwrap）的主题调色板
    --------------------------------------------------------------------------

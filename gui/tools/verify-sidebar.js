@@ -8,8 +8,8 @@ const http = require('http');
 const URL_ = process.argv[2] || 'http://127.0.0.1:8799/index.html';
 const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
 const PORT = 9341;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\verify-sidebar-profile';
-const OUT = 'D:\\adofai-studio\\output\\.tmp';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\verify-sidebar-profile';
+const OUT = 'D:\\adofai-diffusion\\output\\.tmp';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (p) => new Promise((res, rej) => {

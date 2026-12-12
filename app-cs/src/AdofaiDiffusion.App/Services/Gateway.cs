@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace AdofaiStudio.Services;
+namespace AdofaiDiffusion.Services;
 
 /// <summary>
 /// 同源网关 —— 对齐老壳 Python 侧 backend.py 的 _GwHandler / _GwServer。
@@ -71,7 +71,7 @@ public sealed class Gateway : IDisposable
     }
 
     /// <summary>
-    /// 先试目标端口；若被占，仅当占用者是本程序自己的残留进程（AdofaiStudio*）
+    /// 先试目标端口；若被占，仅当占用者是本程序自己的残留进程（AdofaiDiffusion*）
     /// 才清掉重试 —— 绝不动主人正在用的老壳（Python）。
     /// </summary>
     private static TcpListener? TryBind(int port)
@@ -87,7 +87,7 @@ public sealed class Gateway : IDisposable
             if (port == 0) return null;
             var pid = FindListenerPid(port);
             var name = pid is null ? "" : ProcessNameOf(pid.Value);
-            if (name.StartsWith("AdofaiStudio", StringComparison.OrdinalIgnoreCase))
+            if (name.StartsWith("AdofaiDiffusion", StringComparison.OrdinalIgnoreCase))
             {
                 Log.Write($"端口 {port} 被上次残留的本程序进程占用（pid={pid}），清掉后重试");
                 KillPid(pid!.Value);
@@ -310,7 +310,7 @@ public sealed class Gateway : IDisposable
         try
         {
             var target = Path.GetFullPath(abspath);
-            // 🔴 启动器 TrimEnd 会故意把尾反斜杠加回（StudioRoot = "D:\adofai-studio_C\"），
+            // 🔴 启动器 TrimEnd 会故意把尾反斜杠加回（StudioRoot = "D:\adofai-diffusion_C\"），
             // 此时 root + Path.DirectorySeparatorChar 会变成双反斜杠，StartsWith 永远 false ⇒ 全部 403。
             // 这里对 root 先做 TrimEnd 再拼，对任意启动来源都健壮（便携包 ≠ dev 树，铁律 13）。
             var root = Path.GetFullPath(Paths.StudioRoot)

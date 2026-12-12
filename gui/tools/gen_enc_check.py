@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 
-PY = r"D:\adofai-studio\audio-sep\runtime\python.exe"
+PY = r"D:\adofai-diffusion\audio-sep\runtime\python.exe"
 LINE = "[ok] 吉他 完成 → input_guitar.mid（0 KB）  ⚠ 几乎为空，该轨可能没有音符"
 
 # 强制子进程落到 cp936（复刻真机：无 locale 变量、无 PYTHONUTF8）
@@ -34,7 +34,7 @@ PRE = (
     "sys.stdout.flush()"
 ).replace("LINE_LIT", repr(LINE))
 POST = (
-    "import sys;sys.path.insert(0, r'D:\\adofai-studio\\gui');"
+    "import sys;sys.path.insert(0, r'D:\\adofai-diffusion\\gui');"
     "import gen_cli;"
     "sys.stderr.write('stdout_enc=' + str(sys.stdout.encoding) + '\\n');"
     "gen_cli.emit({'type':'gen_log','line':LINE_LIT})"
@@ -43,7 +43,7 @@ POST = (
 
 def run(label, code):
     p = subprocess.Popen([PY, "-c", code], stdout=subprocess.PIPE,
-                         stderr=subprocess.PIPE, cwd=r"D:\adofai-studio",
+                         stderr=subprocess.PIPE, cwd=r"D:\adofai-diffusion",
                          env=env)
     out, err = p.communicate()
     print("=" * 72)

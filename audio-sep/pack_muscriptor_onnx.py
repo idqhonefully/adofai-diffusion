@@ -157,7 +157,7 @@ def main():
     ap.add_argument("--size", required=True)
     ap.add_argument("--indir", required=True)
     ap.add_argument("--outdir", required=True)
-    ap.add_argument("--ckpt-root", default=r"D:\adofai-studio_C\audio-sep\models\muscriptor")
+    ap.add_argument("--ckpt-root", default=r"D:\adofai-diffusion_C\audio-sep\models\muscriptor")
     a = ap.parse_args()
     sizes = ("small", "medium", "large") if a.size == "all" else (a.size,)
     for s in sizes:

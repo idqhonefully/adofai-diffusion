@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 import urllib.error
 
-# chartgen 目录 = gui 的上级（adofai-studio）下的 chartgen
+# chartgen 目录 = gui 的上级（adofai-diffusion）下的 chartgen
 HERE = os.path.dirname(os.path.abspath(__file__))
 STUDIO = os.path.abspath(os.path.join(HERE, ".."))
 CHARTGEN = os.path.join(STUDIO, "chartgen")
@@ -257,7 +257,7 @@ def _sidecar_banner(f, argv, env):
     listeners = _port_listeners(PORT)
     who = ", ".join("pid=%d(%s)" % (p, _proc_name_of(p) or "?") for p in listeners) or "无"
     lines = [
-        "=== ADOFAI Studio · 谱面引擎(sidecar) 启动 ===",
+        "=== ADOFAI Diffusion · 谱面引擎(sidecar) 启动 ===",
         "time    : %s" % time.strftime("%Y-%m-%d %H:%M:%S"),
         "host    : %d 位 python %s" % (64 if sys.maxsize > 2 ** 32 else 32,
                                        sys.version.split()[0]),
@@ -342,7 +342,7 @@ def start(timeout=180):
         stale = _port_listeners(PORT)
         if stale:
             pairs = [(p, _proc_name_of(p)) for p in stale]
-            ours = all((n or "").lower().startswith(("python", "adofaistudio"))
+            ours = all((n or "").lower().startswith(("python", "adofaidiffusion"))
                        for _, n in pairs)
             if ours:
                 _free_port(PORT)

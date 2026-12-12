@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""_whichbuild.py —— 判断某个 AdofaiStudio.dll 里到底是哪一版的代码。
+"""_whichbuild.py —— 判断某个 AdofaiDiffusion.dll 里到底是哪一版的代码。
 
 .NET 的字符串常量以 UTF-16LE 存在程序集里，直接按字节找就行。
 比"看文件时间猜"可靠：时间只说明什么时候写的，不说明里面是什么。

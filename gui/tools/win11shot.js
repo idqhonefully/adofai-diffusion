@@ -19,9 +19,9 @@ const path = require('path');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8766').replace(/\/$/, '');
 const CHROME = process.argv[3] || 'E:\\Program Files\\Supermium\\chrome.exe';
-const OUT = process.argv[4] || 'D:\\adofai-studio\\output\\logs\\win11shot';
+const OUT = process.argv[4] || 'D:\\adofai-diffusion\\output\\logs\\win11shot';
 const PORT = 9336;
-const UDD = 'D:\\adofai-studio\\output\\.tmp\\win11shot-profile';
+const UDD = 'D:\\adofai-diffusion\\output\\.tmp\\win11shot-profile';
 const W = 1560, H = 940;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -64,8 +64,8 @@ window.__deliver = function (o) {
 `;
 
 const APPINFO = {
-  app: 'ADOFAI Studio', studio_dir: 'D:\\adofai-studio', output_dir: 'D:\\adofai-studio\\output',
-  audio_sep_dir: 'D:\\adofai-studio\\audio-sep', chartgen_dir: 'D:\\adofai-studio\\chartgen',
+  app: 'ADOFAI Diffusion', studio_dir: 'D:\\adofai-diffusion', output_dir: 'D:\\adofai-diffusion\\output',
+  audio_sep_dir: 'D:\\adofai-diffusion\\audio-sep', chartgen_dir: 'D:\\adofai-diffusion\\chartgen',
   gateway: BASE, sidecar: '127.0.0.1:8765', py_ver: '3.13.12',
   material: 'acrylic',
   materials: [

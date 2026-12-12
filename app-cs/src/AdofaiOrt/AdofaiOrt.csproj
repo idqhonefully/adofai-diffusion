@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>AdofaiOrt</AssemblyName>
-    <RootNamespace>AdofaiStudio.BsrInference</RootNamespace>
+    <RootNamespace>AdofaiDiffusion.BsrInference</RootNamespace>
   </PropertyGroup>
 
   <PropertyGroup>

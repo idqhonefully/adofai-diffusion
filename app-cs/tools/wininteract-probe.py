@@ -13,7 +13,7 @@
    全在"缩放后的虚拟坐标系"里工作：150% 缩放下窗口 1560 会报成 1560（实际 2340），
    算出来的鼠标位置直接飘到窗口外 —— 第一版就栽在这，测出来"命中测试 0 次"是假结论。
 
-用法：D:/adofai-studio/python313/python.exe app-cs/tools/wininteract-probe.py [--no-click]
+用法：D:/adofai-diffusion/python313/python.exe app-cs/tools/wininteract-probe.py [--no-click]
 前置：壳要开着。
 """
 import ctypes
@@ -28,8 +28,8 @@ try:
 except Exception:
     user32.SetProcessDPIAware()
 
-LOG = r"D:\adofai-studio\app-cs\logs\app.log"
-TITLE = "ADOFAI Studio"
+LOG = r"D:\adofai-diffusion\app-cs\logs\app.log"
+TITLE = "ADOFAI Diffusion"
 NO_CLICK = "--no-click" in sys.argv
 
 MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP = 0x0002, 0x0004
